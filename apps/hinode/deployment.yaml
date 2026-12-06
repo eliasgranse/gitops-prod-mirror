@@ -33,8 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: hinode
-          # TODO: pin by digest (tag@sha256:...) once read from CI or the Forgejo package page.
-          image: forgejo.internal.navra.se/grynig/hinode:498541bd2a296ecdd95284cfe8a04d942e7afc78
+          image: forgejo.internal.navra.se/grynig/hinode:498541bd2a296ecdd95284cfe8a04d942e7afc78@sha256:d9b5e87221c96716bf26c36a22e7dd53e578d6d2a2edc58f711820586ebee1cc
           ports:
             - name: http
               containerPort: 3030
