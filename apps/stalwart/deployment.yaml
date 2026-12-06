@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stalwart
+  namespace: stalwart
+spec:
+  replicas: 1
+  # Recreate: one replica, and the hostPorts can only be held by one pod at a time.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: stalwart
+  template:
+    metadata:
+      labels:
+        app: stalwart
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 2000     # numeric uid/gid of the image's "stalwart" user
+        runAsGroup: 2000
+        fsGroup: 2000       # makes the emptyDir volumes writable
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: stalwart
+          image: stalwartlabs/stalwart:v0.16.6@sha256:33f2fddf3761b2b302bad8fa45eab540d645bda91e128d8f0c446b84417a5d0b
+          # Image default is: stalwart --config /etc/stalwart/config.json
+          ports:
+            # Mail listeners are stored in the database, so Stalwart binds these
+            # inside the container; hostPort exposes them on the node (real client IPs).
+            - {name: smtp, containerPort: 25, hostPort: 25}
+            - {name: smtps, containerPort: 465, hostPort: 465}
+            - {name: submission, containerPort: 587, hostPort: 587}
+            - {name: imap, containerPort: 143, hostPort: 143}
+            - {name: imaps, containerPort: 993, hostPort: 993}
+            # HTTP (admin UI, JMAP): via Service + Ingress only, no hostPort.
+            - {name: http, containerPort: 8009}
+          env:
+            - name: STALWART_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: stalwart-env
+                  key: STALWART_DB_PASSWORD
+          securityContext:
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              # The binary carries a file capability (cap_net_bind_service=+ep) for
+              # ports below 1024; without this entry exec fails with
+              # "operation not permitted".
+              add: ["NET_BIND_SERVICE"]
+          volumeMounts:
+            - name: config
+              mountPath: /etc/stalwart
+              readOnly: true
+            - name: data
+              mountPath: /var/lib/stalwart
+            - name: log
+              mountPath: /var/log/stalwart
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          # Probes use the HTTP listener (port 8009 in the stored listener settings).
+          # /healthz/ready returns 503 while the data store is not open.
+          startupProbe:
+            httpGet: {path: /healthz/live, port: http}
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: {path: /healthz/ready, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz/live, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+      volumes:
+        - name: config
+          configMap:
+            name: stalwart-config
+        # Scratch space (the root filesystem is read-only). Nothing here needs to
+        # survive a restart: all state is in Postgres.
+        - name: data
+          emptyDir: {}
+        - name: log
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

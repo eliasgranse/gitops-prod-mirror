@@ -1,0 +1,21 @@
+# Plain HTTP on purpose: Caddy terminates TLS (its own cert for stalwart.navra.se) and
+# forwards to Traefik. Stalwart's own ACME cert is for mail.navra.se only (mail ports).
+# Access is limited to the LAN by the Caddy block, as it is today.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: stalwart
+  namespace: stalwart
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: stalwart.navra.se
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: stalwart
+                port:
+                  name: http

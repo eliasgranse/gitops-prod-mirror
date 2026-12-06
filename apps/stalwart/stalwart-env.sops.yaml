@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: stalwart-env
+    namespace: stalwart
+type: Opaque
+stringData:
+    STALWART_DB_PASSWORD: ENC[AES256_GCM,data:75tP8q97hc364BXEH9AQAVR/dR0=,iv:YNiKwEj1CnzZIqmcqGEuyGR5PaO/rDzMtd0e1+yKRxw=,tag:J16EphQsp6GFAK5jFna8RA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBMd0VvRUFmOG40OGVwdWJm
+            cE9MYkZGZ0FvT0tZeW9JNVcxU3ZVdFFJTm1RCm5aWk9iS3hCVlI4K2M2QU5rQ1JD
+            bm1CbGd6Y3lBMFBUUXFvcTE1aldSSzgKLS0tIHhiUS9kQTJSMm4rNjJYUDVOcnNP
+            Rm84YWc0aGRUMHZYMmI3c0FmU3ZNZzAKAapo2XbgNjXdgBwYDg8h3lpq59gGt2BH
+            ldaWVIQZlXdQCMivUtNX7dPQ9lQ+pe65h2DsR7XcM3a/QiL1ksL1tg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-06T21:31:09Z"
+    mac: ENC[AES256_GCM,data:da+6/ApH3+5mUxs4WPjbtwbRHNv3nMvQzfKDBoGQIaeO3blieEdTPf74owPo//i043JQqYvRjcNlWG+OGpo4+xKWrVum7ofgXirHDCiiDpMt+2uI1PfKJfdA8h6KUOeRxGJoUZexQxoRLmE7cqtAF03dCymmTAZpZARnWNm0LMw=,iv:nXcsm01Zm7U49dcA23I1s0u3ctFglhWRokgNzS75/B4=,tag:2tPgyyuBTjKKTmJD1OBFhw==,type:str]
+    version: 3.13.3

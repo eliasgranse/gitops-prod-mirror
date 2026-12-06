@@ -1,0 +1,22 @@
+# Stalwart v0.16 keeps domains, accounts, listeners, DKIM, ACME, relay and the blob
+# and lookup store settings in Postgres. config.json is only the bootstrap that points
+# at that database. The DB password is not here: authSecret names an environment
+# variable, which comes from the SOPS Secret stalwart-env.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stalwart-config
+  namespace: stalwart
+data:
+  config.json: |
+    {
+      "@type": "PostgreSql",
+      "host": "host-postgres",
+      "port": 5432,
+      "database": "stalwart",
+      "authUsername": "stalwart",
+      "authSecret": {
+        "@type": "EnvironmentVariable",
+        "variableName": "STALWART_DB_PASSWORD"
+      }
+    }
