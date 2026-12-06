@@ -1,4 +1,4 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-resources:
-  - whoami.yaml
+# One Flux Kustomization file per app goes here (see git history for the whoami pilot).
+resources: []
