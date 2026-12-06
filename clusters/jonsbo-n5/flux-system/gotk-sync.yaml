@@ -1,0 +1,39 @@
+# What Flux watches. Applied once by hand (docs/k3s-phase1.md), after that Flux
+# reconciles this file from Git like everything else.
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: flux-system
+  namespace: flux-system
+spec:
+  interval: 5m0s
+  ref:
+    branch: main
+  # Read-only deploy key of the GitHub MIRROR of this repo (Homelab/gitops-prod
+  # on Forgejo), not Forgejo itself: Flux must keep working while Forgejo is down.
+  # The key can read only this repo, never the Ansible repo. The Secret is created by hand, it is not
+  # in Git (it would be needed to read Git).
+  secretRef:
+    name: flux-system
+  # TODO(user): replace OWNER/REPO with the private GitHub mirror of gitops-prod.
+  url: ssh://git@github.com/OWNER/REPO.git
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: flux-system
+  namespace: flux-system
+spec:
+  interval: 10m0s
+  path: ./clusters/jonsbo-n5
+  prune: true
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  # *.sops.yaml files are decrypted with the age key held in the `sops-age`
+  # Secret (created by hand, see docs/k3s-phase1.md).
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age

@@ -1,0 +1,12 @@
+# SOPS rules for encrypting Kubernetes Secrets in this repo.
+# Usage:  sops --encrypt --in-place <dir>/<name>.sops.yaml
+# Only `data`/`stringData` are encrypted, so diffs stay readable.
+#
+# TODO(user): replace the placeholder with the PUBLIC key printed by
+# `age-keygen` (starts with age1...). It is not a secret and is committed.
+# Until then sops refuses to encrypt, which is intended. The private key
+# (AGE-SECRET-KEY-...) must NEVER be committed, see docs/k3s-phase1.md.
+creation_rules:
+  - path_regex: .*\.sops\.ya?ml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1REPLACE_WITH_PUBLIC_KEY_FROM_age-keygen

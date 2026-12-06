@@ -1,0 +1,8 @@
+# Entry point of the Flux `flux-system` Kustomization (path ./clusters/jonsbo-n5).
+# Explicit list on purpose: only what is named here gets reconciled, a stray
+# YAML file in this directory does nothing. Later phases add their
+# Kustomizations here (e.g. apps.yaml), one per service.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - flux-system
