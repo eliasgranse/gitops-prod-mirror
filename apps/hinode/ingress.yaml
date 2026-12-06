@@ -1,5 +1,5 @@
 # Plain HTTP on purpose: Caddy terminates TLS and forwards to Traefik.
-# Pilot hostname; grynig.com is added at cutover.
+# Public site. grynig.se and www.* are redirected to grynig.com by Caddy.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -8,7 +8,7 @@ metadata:
 spec:
   ingressClassName: traefik
   rules:
-    - host: hinode.internal.navra.se
+    - host: grynig.com
       http:
         paths:
           - path: /
