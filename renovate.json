@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests",
+    ":semanticCommits"
+  ],
+  "timezone": "Europe/Stockholm",
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 5,
+  "automerge": false,
+  "dependencyDashboard": true,
+  "flux": {
+    "managerFilePatterns": ["/^clusters/.+\\.ya?ml$/", "/^apps/.+\\.ya?ml$/"]
+  },
+  "kubernetes": {
+    "managerFilePatterns": ["/^apps/.+\\.ya?ml$/"]
+  },
+  "packageRules": [
+    {
+      "description": "Vendored Flux Operator install.yaml is replaced by hand (see clusters/jonsbo-n5/flux-system/flux-operator/README.md)",
+      "matchFileNames": ["clusters/jonsbo-n5/flux-system/flux-operator/**"],
+      "enabled": false
+    }
+  ]
+}

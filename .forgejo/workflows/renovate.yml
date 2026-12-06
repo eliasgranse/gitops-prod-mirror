@@ -1,0 +1,23 @@
+# Runs Renovate against this repo on the Forgejo runner. Renovate only opens
+# pull requests; merging one is what deploys (Forgejo -> mirror -> Flux).
+# Needs the repo secret RENOVATE_TOKEN (see docs/renovate.md).
+name: renovate
+on:
+  schedule:
+    - cron: "0 3 * * 1"   # Mondays 03:00 UTC (renovate.json also limits PRs to Monday mornings)
+  workflow_dispatch:
+jobs:
+  renovate:
+    runs-on: docker
+    container:
+      image: ghcr.io/renovatebot/renovate:45.16.1
+    steps:
+      - name: Run Renovate
+        env:
+          RENOVATE_PLATFORM: forgejo
+          RENOVATE_ENDPOINT: https://forgejo.internal.navra.se/api/v1
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          RENOVATE_REPOSITORIES: Homelab/gitops-prod
+          RENOVATE_GIT_AUTHOR: "Renovate Bot <renovate-bot@users.noreply.forgejo.internal.navra.se>"
+          LOG_LEVEL: info
+        run: renovate
