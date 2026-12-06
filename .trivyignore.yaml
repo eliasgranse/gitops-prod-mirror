@@ -1,0 +1,17 @@
+# Reviewed findings in the vendored Flux Operator manifest (upstream YAML, replaced
+# by hand on upgrades). Each entry says why it is accepted. Re-check on upgrade.
+misconfigurations:
+  - id: KSV-0046
+    paths:
+      - clusters/jonsbo-n5/flux-system/flux-operator/install.yaml
+    statement: >-
+      ClusterRoles flux-web-admin and flux-web-user are read-only (get/list/watch)
+      roles for the Flux web UI. They are not bound to any user or to anonymous
+      access in our setup (the UI is only reachable through a port-forward).
+      Never bind them to system:unauthenticated. Reviewed 2026-12-06.
+  - id: KSV-0118
+    paths:
+      - clusters/jonsbo-n5/flux-system/flux-operator/install.yaml
+    statement: >-
+      Upstream flux-operator Deployment; container-level security context is set
+      upstream, only the pod-level one is missing. Accepted for now. Reviewed 2026-12-06.

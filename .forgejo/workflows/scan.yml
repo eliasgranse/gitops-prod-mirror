@@ -30,11 +30,13 @@ jobs:
         run: |
           set -eu
           docker create --name trivy-config "$TRIVY_IMAGE" \
-            config --severity HIGH,CRITICAL --exit-code 1 /src
+            config --skip-version-check --ignorefile /src/.trivyignore.yaml \
+            --severity HIGH,CRITICAL --exit-code 1 /src
           docker cp . trivy-config:/src
           docker start -a trivy-config
 
       - name: Image vulnerabilities (fixable HIGH/CRITICAL)
+        if: always()   # run even if the manifest scan failed
         run: |
           set -eu
           images=$(grep -rhoE '^[[:space:]-]*image:[[:space:]]*[^[:space:]#]+' apps clusters \
@@ -43,7 +45,7 @@ jobs:
           rc=0
           for img in $images; do
             echo "::group::$img"
-            docker run --rm "$TRIVY_IMAGE" image --severity HIGH,CRITICAL \
+            docker run --rm "$TRIVY_IMAGE" image --skip-version-check --severity HIGH,CRITICAL \
               --ignore-unfixed --exit-code 1 "$img" || rc=1
             echo "::endgroup::"
           done
