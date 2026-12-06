@@ -10,7 +10,7 @@ jobs:
   renovate:
     runs-on: docker
     container:
-      image: ghcr.io/renovatebot/renovate:45.16.1
+      image: ghcr.io/renovatebot/renovate:45.16.1@sha256:78168e37a90aeb8f20fae8ac236b65fedcbbed22f939219989d05254f9098b4f
     steps:
       - name: Run Renovate
         env:
