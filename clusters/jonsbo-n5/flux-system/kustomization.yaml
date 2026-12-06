@@ -1,10 +1,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-  # Generated, NOT hand-written: see "Flux bootstrap" in docs/k3s-phase1.md
-  #   flux install --version=v2.10.1 --components=source-controller,kustomize-controller,helm-controller \
-  #     --export > clusters/jonsbo-n5/flux-system/gotk-components.yaml
-  # Commit it, so the controllers themselves are versioned in Git and
-  # upgrading Flux is a reviewed diff of this file.
-  - gotk-components.yaml
-  - gotk-sync.yaml
+  # The Flux controllers, the flux-system GitRepository and the root
+  # Kustomization are NOT listed here any more: the FluxInstance below
+  # generates them (docs/flux-operator-migration.md).
+  - flux-operator
+  - flux-instance.yaml

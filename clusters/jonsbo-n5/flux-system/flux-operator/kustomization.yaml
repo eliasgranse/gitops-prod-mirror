@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  # Upstream release asset, byte for byte (see README.md for version + checksum).
+  - install.yaml
+patches:
+  # install.yaml also contains the flux-system Namespace. The namespace already
+  # exists and holds the Secrets (flux-system, sops-age): it must never be an
+  # entry in a Flux inventory, because removing an entry later would prune it.
+  - patch: |-
+      $patch: delete
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: flux-system
+  # Upstream limits are 2 CPU / 1Gi. Single node, nothing multi-tenant: trim.
+  # (Starting values, not measured: check `kubectl top pod` after a week.)
+  - target:
+      kind: Deployment
+      name: flux-operator
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/resources
+        value:
+          requests:
+            cpu: 10m
+            memory: 64Mi
+          limits:
+            cpu: 1000m
+            memory: 512Mi

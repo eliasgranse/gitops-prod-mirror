@@ -1,0 +1,54 @@
+# Replaces gotk-components.yaml + gotk-sync.yaml. The operator installs the Flux
+# controllers and generates the `flux-system` GitRepository and Kustomization
+# (same names as `flux bootstrap`, so the Secrets `flux-system` and `sops-age`
+# keep working unchanged).
+#
+# Do NOT `kubectl delete` this object casually: deleting a FluxInstance makes the
+# operator uninstall the Flux controllers it manages.
+apiVersion: fluxcd.controlplane.io/v1
+kind: FluxInstance
+metadata:
+  name: flux
+  namespace: flux-system
+spec:
+  distribution:
+    # Newest 2.10 patch. Bump the minor by hand (one at a time) after reading
+    # the Flux release notes; the operator only follows patches inside 2.10.x.
+    version: "2.10.x"
+    registry: "ghcr.io/fluxcd"
+  components:
+    - source-controller
+    - kustomize-controller
+    - helm-controller
+  cluster:
+    type: kubernetes
+    size: small
+    multitenant: false
+    # Creates allow-egress / allow-scraping policies in flux-system (same as the
+    # bootstrap had). Ingress is allowed only from pods in flux-system, so the
+    # web UI (9080) is not reachable from other namespaces.
+    networkPolicy: true
+    domain: cluster.local
+  sync:
+    kind: GitRepository
+    # Read-only deploy key of the GitHub mirror, in Secret `flux-system`
+    # (keys: identity, known_hosts), created by hand, never in Git.
+    url: "ssh://git@github.com/eliasgranse/gitops-prod-mirror.git"
+    ref: "refs/heads/main"
+    path: "clusters/jonsbo-n5"
+    pullSecret: "flux-system"
+    interval: 5m
+  kustomize:
+    patches:
+      # SOPS: the generated root Kustomization decrypts *.sops.yaml with the age
+      # key in Secret `sops-age` (same as the old gotk-sync.yaml).
+      - target:
+          kind: Kustomization
+          name: flux-system
+        patch: |
+          - op: add
+            path: /spec/decryption
+            value:
+              provider: sops
+              secretRef:
+                name: sops-age
