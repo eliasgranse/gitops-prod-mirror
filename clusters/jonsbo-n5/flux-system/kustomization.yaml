@@ -9,3 +9,4 @@ resources:
   - flux-web-config.sops.yaml
   - flux-web-ingress.yaml
   - flux-web-rbac.yaml
+  - flux-web-networkpolicy.yaml
