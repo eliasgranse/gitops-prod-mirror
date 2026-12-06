@@ -29,11 +29,13 @@ jobs:
       - name: Manifest misconfigurations
         run: |
           set -eu
-          docker create --name trivy-config "$TRIVY_IMAGE" \
+          name="trivy-config-$GITHUB_RUN_ID"
+          trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT   # DinD keeps containers between runs
+          docker create --name "$name" "$TRIVY_IMAGE" \
             config --skip-version-check --ignorefile /src/.trivyignore.yaml \
             --severity HIGH,CRITICAL --exit-code 1 /src
-          docker cp . trivy-config:/src
-          docker start -a trivy-config
+          docker cp . "$name":/src
+          docker start -a "$name"
 
       - name: Image vulnerabilities (fixable HIGH/CRITICAL)
         if: always()   # run even if the manifest scan failed
