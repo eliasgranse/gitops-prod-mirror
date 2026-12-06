@@ -48,6 +48,14 @@ jobs:
           echo "Images found:"; echo "$images"
           rc=0
           for img in $images; do
+            # Private Forgejo registry: this job gets no secrets and Trivy cannot pull
+            # without credentials (it also times out via the public IP). Those images
+            # are scanned in their own repo's CI, which has registry access.
+            case "$img" in
+              forgejo.internal.navra.se/*)
+                echo "::notice::skipping private image $img (scanned in its own repo's CI)"
+                continue ;;
+            esac
             echo "::group::$img"
             docker run --rm "$TRIVY_IMAGE" image --skip-version-check --severity HIGH,CRITICAL \
               --ignore-unfixed --exit-code 1 "$img" || rc=1
