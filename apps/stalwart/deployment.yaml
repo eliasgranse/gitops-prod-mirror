@@ -26,6 +26,65 @@ spec:
         fsGroup: 2000       # makes the emptyDir volumes writable
         seccompProfile:
           type: RuntimeDefault
+      # Redis sidecar for the lookup store (rate limits, greylist): disposable, no
+      # persistence. Stalwart's stored lookup-store setting is redis://127.0.0.1:6380
+      # (as on the host), so Redis listens on that loopback address in this pod and
+      # the DB setting needs no change. A native sidecar (init container with
+      # restartPolicy Always) is started and must pass its startupProbe before the
+      # Stalwart container starts, and keeps running next to it.
+      initContainers:
+        - name: redis
+          image: redis:7.4.9-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
+          restartPolicy: Always
+          args:
+            - redis-server
+            - --port
+            - "6380"
+            - --bind
+            - 127.0.0.1
+            - --save
+            - ""
+            - --appendonly
+            - "no"
+            - --maxmemory
+            - 128mb
+            - --maxmemory-policy
+            - allkeys-lru
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999      # numeric uid of the image's "redis" user
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+            seccompProfile:
+              type: RuntimeDefault
+          volumeMounts:
+            - name: redis-data
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 192Mi
+          # exec, not tcpSocket: Redis listens on loopback only, and kubelet's TCP
+          # probe connects to the pod IP.
+          startupProbe:
+            exec:
+              command: ["redis-cli", "-h", "127.0.0.1", "-p", "6380", "ping"]
+            periodSeconds: 1
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command: ["redis-cli", "-h", "127.0.0.1", "-p", "6380", "ping"]
+            periodSeconds: 10
+          livenessProbe:
+            exec:
+              command: ["redis-cli", "-h", "127.0.0.1", "-p", "6380", "ping"]
+            periodSeconds: 20
+            failureThreshold: 3
       containers:
         - name: stalwart
           image: stalwartlabs/stalwart:v0.16.6@sha256:33f2fddf3761b2b302bad8fa45eab540d645bda91e128d8f0c446b84417a5d0b
@@ -96,4 +155,6 @@ spec:
         - name: log
           emptyDir: {}
         - name: tmp
+          emptyDir: {}
+        - name: redis-data
           emptyDir: {}

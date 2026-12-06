@@ -6,7 +6,6 @@ resources:
   - config.yaml
   - host-services.yaml
   - stalwart-env.sops.yaml
-  - redis.yaml
   - deployment.yaml
   - service.yaml
   - ingress.yaml
