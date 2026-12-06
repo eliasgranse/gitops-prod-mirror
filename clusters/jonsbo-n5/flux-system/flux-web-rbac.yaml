@@ -1,0 +1,15 @@
+# Who may use the web UI, and with what rights (the UI acts as the logged-in user).
+# flux-web-user = read-only. Use flux-web-admin only if you want reconcile/suspend/logs.
+# Username comes from the Forgejo login (claim preferred_username).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: flux-web-user-eliasgranse
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: flux-web-user
+subjects:
+  - apiGroup: rbac.authorization.k8s.io
+    kind: User
+    name: eliasgranse

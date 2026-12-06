@@ -1,0 +1,20 @@
+# Plain HTTP on purpose: Caddy terminates TLS and forwards to Traefik.
+# Not reachable from the LAN until the Caddy site flux.internal.navra.se exists.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: flux-web
+  namespace: flux-system
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: flux.internal.navra.se
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: flux-operator
+                port:
+                  name: http-web

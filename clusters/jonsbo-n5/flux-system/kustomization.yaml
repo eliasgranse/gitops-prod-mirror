@@ -6,3 +6,6 @@ resources:
   # generates them (docs/flux-operator-migration.md).
   - flux-operator
   - flux-instance.yaml
+  - flux-web-config.sops.yaml
+  - flux-web-ingress.yaml
+  - flux-web-rbac.yaml
