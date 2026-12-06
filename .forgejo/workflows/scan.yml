@@ -41,7 +41,9 @@ jobs:
         if: always()   # run even if the manifest scan failed
         run: |
           set -eu
-          images=$(grep -rhoE '^[[:space:]-]*image:[[:space:]]*[^[:space:]#]+' apps clusters \
+          # apps/ may not exist (no apps deployed yet); grep exits 1 on no match, 2 on a missing dir
+          dirs=""; for d in apps clusters; do [ -d "$d" ] && dirs="$dirs $d"; done
+          images=$( { grep -rhoE '^[[:space:]-]*image:[[:space:]]*[^[:space:]#]+' $dirs || true; } \
                    | sed -E 's/^[[:space:]-]*image:[[:space:]]*//; s/["'"'"']//g' | sort -u)
           echo "Images found:"; echo "$images"
           rc=0
