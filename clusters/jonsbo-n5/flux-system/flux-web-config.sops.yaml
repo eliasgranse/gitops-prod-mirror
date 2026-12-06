@@ -1,5 +1,3 @@
-# Flux Operator web UI config (OIDC login with Forgejo). Edit the secret values with:
-#   SOPS_AGE_KEY_FILE=~/flux-keys/age.agekey sops flux-web-config.sops.yaml
 apiVersion: v1
 kind: Secret
 metadata:
@@ -7,19 +5,19 @@ metadata:
     namespace: flux-system
 type: Opaque
 stringData:
-    config.yaml: ENC[AES256_GCM,data:jDyKMlXzBuOyRQjF+3KFmVec+CsWI3kJw+LzNXiMgDtW1qByaFb1d/Ej+RoMAVEr8UfeW/+vEve1p2WQoWwCjLKyhIg8zPRa82czNNP7g+LMsY1LnDAK3L4bzB+2a01u9ltVEMmG9kBXk5+CAg/NSp3T0KfQjNPW1xLl95YO6cdyDDbGhv4MUC3bSxeQIb9O2/QINoYCtrHb8IJdUwN+2/YVdtSbiSoHwqbxV6U3u56fnPqVVMqgoPIM+RK5mxlQUZ23LDcEK2MyrK3FXQHmku75NDIfYtorXuj05Jmb6XTSTLfE3MOuDOotpVeREPip22/BZOYHOLUGYzRimVL6fLSX6jBFOBvH4/VEwyVKnzRV2NEe3QNEesueJ7qU5yyRv+aWStZ7e7O8PSrNWNT1FOUuk/Pv7FZ5wUV1LuJ4QjYZ39gDprx1VckCcm295Y6rmJSVZqVjFDXYMS6EWLqDkvZldHh37+9XxuJV5U9fnFku3PQyzWOfjuf+9UiZ3U7G4oH9Ls4FMtdvOXYg3bIiebrLFQk+NqfIOiFCgoB3KhIc4yWDnIeO/aCO6pLOHLFHD5XwfvcflNJMhyZwSchj7ov/6/+qNw==,iv:q1JmFuuP9VrEdrzcqtZ2128+4QQas6HsUP+o0MnzflY=,tag:ZhATRPWLPLvCK1pa+xohxg==,type:str]
+    config.yaml: ENC[AES256_GCM,data:b2dJjVFyKj6+qb3Yh8xjH02PIqg2VFqKFEwFWjFJ3BTwregXibCRaYh/lU51Wdmwk8OD0B5M2dglswc1aGt+1DUbJIENBH8kmBFZZe7HrXFzq2HetwK0ABsVUYMPbq6mstVyDE8nRE6fq2y2K77fAxiVJgnSLbQGucTOxvP6C5spg1Lw3xA++Dmr8W+g8Veku/TkItw+LCPNBb6gI1oeuZ8+S2uKVjTHS0wj1ZhgER0alLtguV8WqP+IopJI3ez3iZCMsLR6Zyi4B61aZXH0lghdZlfyX9Ju/47V3vRYzB3OJ4tNV4AD2VPaoowvMONjToXXQN8I5aUre0MiBAp+ImQ/JOBDN0SbS2AAKjy3DcQDXM2nNZ1gl4xLXwqshbe+goJDWp7i3R7OHRIz2TFAjpZieVNtguxV41JYLE9IFOGjjtw4oOiKS1tYrO/5ZtOtjCE5lDvXsUXY9UKTqaF4E4QrzCtazJNuDWFzwvmkjJs3+C4qzMGGhSX/80abOaHsA13elWL7aAa+x0s68rUj+DRvYQlkywNBKmOE+5logFjTGZsLdM/gZgjbTTzJRdxPPkMuVAY4dvK4/vTT09adj0KKmSmaFZuaBr5O1EL/Z+WT6Y1N1/6SSchVZ+IH3ZjOJ2rGavXPTOcx7qJ2a7f0yJLrlLA8OAOTomkf95PhOBgFkQ33YqTu57S975b6cQ==,iv:K4SQnXSn/LbTx6A1BXO46/ACJ1VAWH3Wc1G2KJ0vyok=,tag:I2xgtumqz27aF3gyKANrVA==,type:str]
 sops:
     age:
         - enc: |
             -----BEGIN AGE ENCRYPTED FILE-----
-            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBtdU5YVE8vZnZBTGtGbXdP
-            ZmtQb0RVMHdSdS9kbmxSUjZGL0YwUDVjUGprCms5Y0hVUHg1SURkTXpiWGFkOHhV
-            Vkd6bVprSUFaYjVCd0RIdkpHQ3Z5ajQKLS0tIGlPRDF1Y0F1Wk9OUmFHVnFQb2x3
-            emVWK3NnRHl0ekNMeTJDS0xwVzljTkEKIYKp1msK/geeBKjwx3AiCpuiAsdct+aL
-            9/UAlEhhHTUCUZ0kazSRWtnCMH8bYciYt3yjHSoNvap1n0jm6ioLvg==
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBmbkdmVEhTUzlqMmhXZ05G
+            Mlh2b0N6T0EyQlVRaG5MKyt2WGxOcExsUEdRCm1FZ3haZVp1ZDZ4czVla0lLNEt3
+            eE44UTZWRVdPZ1VTL1FtR2Q0dWgrWHMKLS0tIFpBMTNUbk9ESlJVQXBkTFFicHdO
+            TE5QSVZEQzJlU1QwUis4OCthM2NOQ1EKpHsMs9nmNR6pditnsN/3xYVyFT1fYYnu
+            XfyOtd6cAGh3LYMFEhBaVPtrW7qtcI3ik+ULnbtT30rlLxPgZYddsw==
             -----END AGE ENCRYPTED FILE-----
           recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-06T14:44:48Z"
-    mac: ENC[AES256_GCM,data:4SBtt4T9ExGunIYbYw0z1FyrUSYUWgF/Hkf1Vwc70oxNMo8xjq69exps+iSopEVlqKGVa53z+RRpj3zboK88KhMs2bj3BjRTomsGzpWayKdIIrzbvEkSlcKeG/XulRk7zNE18UFNVHPO8z32BAg5cfdUz06bxz8Q0FO0Zx6VuvQ=,iv:N6ii8tMmz4J70nQsu7cTQ5gc3r6kcCioQLYx7B0TUKQ=,tag:rulIWoXJqVopVLIhzzMPlQ==,type:str]
+    lastmodified: "2026-12-06T14:54:04Z"
+    mac: ENC[AES256_GCM,data:PJM4S+nGycOdp8rV3XOL8LXgWxKfd1bEcR+JgzymPjhEPE6YOQpGOnPuVl7r09s7/cz+EmY5FTb3F20kEJ01S68ahSBcpM0a6irszwXnE6xNi6EVKWqnkdaljIiMgRGoAnUVb4sXB77H3cqxnP3iL742nzJu6HVK+4J5xIc4kOI=,iv:WRZ1S/tfMEmLriG+NSmqXkIbJQ/L3hceOgkKtlrtvW8=,tag:xsmFy1+AqfGaFv69u9VNLQ==,type:str]
     version: 3.13.3
