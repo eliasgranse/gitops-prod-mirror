@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: hinode-env
+    namespace: hinode
+type: Opaque
+stringData:
+    JWT_SECRET: ENC[AES256_GCM,data:oIjjt3oqTFBn8zesddkXGZ4xCy1LjDdNixBQOqA3SWKYykEABKCjXgHuuPw=,iv:r3CKwFcqZJ19CWXESRFnnB4u/VmDBl3mO1AHxurBODc=,tag:9XNDD+uqFdCIY45PXTnIeA==,type:str]
+    DATABASE_URL: ENC[AES256_GCM,data:tn3422sUwaOpq6MbWCwojQPy8LgFCtBdtFmrwTVzvEvvBP3vdo54G2KTL4pnvPBoPVvMbOwBg12afphVpV1mfA==,iv:duOzg1UgqC7sSC0vW1eqwYBNmYzVDytR1KX+nYjfsB8=,tag:IFhSsnfrBr4XpAUEaqq2bw==,type:str]
+    S3_ACCESS_KEY: ENC[AES256_GCM,data:mw97KaQBk3S/41bk8/wMmqBbiw8=,iv:TbTKCted7s4+U/DZTwS0D/LkZo/PWetdgbI8P8kuyJA=,tag:mMK+Bh1+BoRM9+6jdCEawA==,type:str]
+    S3_SECRET_KEY: ENC[AES256_GCM,data:9uF6wEI5YqZeSXrNj/GVAEWn3jf4Yv/CF/CysgdHNifTCMzzp273MA==,iv:pKjuG+VVIfW9LBCos4BjRwHANUuR9EpDVsKy9IWKKpk=,tag:qPhfqL1SVi9k2x6f3WDvHA==,type:str]
+    SMTP_PASSWORD: ENC[AES256_GCM,data:R5aOLenPzdWFSqNfQdnBcW6yRZHEj0rN2a6S8DdsIzCkjN8MgxsiqQ==,iv:XHwYci+Vi8+pg4RVwb1IT8i4jyuI/V8T+e7VT932bRg=,tag:QjFQOCzVT95xIAsYE9rYZg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBsTXZ1THFlYzhqYVFBZndk
+            Mmk5Q1ZJcUVsTkdtSDVpT2g3T3NTaUdFSDE4CjIrUC9oQUtVRTA5QjRPc0IwSnor
+            MnBkYlRuSHRtV2VHb2kxUXhXYmcyeFUKLS0tIG5ZREN1cXIyU2FzTEhZejN2elVB
+            b3dMelYyNjdFSTh6alRsNWdFc3kzdmcKd/vh5hS9Y4D+4RQy/mnY3z8aPb6HcUs1
+            inV9aJXFTAJvk4PvDjXdQt1Ac2p0LwChThvSSOq3J8hR2M70iOXWgQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-06T16:25:14Z"
+    mac: ENC[AES256_GCM,data:b3pkJ0gintUuFc+zQBewH9NAgDe6iPW6ZxMT0lHNdkZHc9rGoxNnVP7SYpgbUqJXMIISEk1iA9C+AC5MqcEtkiyoGHNQNri+hgxQiush+M5HcR1+DY7MzLZO6t4pyksN26/xAe/9ytcUxA5cQQtJAN8ou8tMJSkOnOhJPgyXHAY=,iv:NVXtZ+pyorp9h7H4sshHWLRcy+iujPGVyyNN2hG5fQo=,tag:BQN9y/HWDQIXfnmm6cUoVQ==,type:str]
+    version: 3.13.3

@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hinode
+  namespace: hinode
+spec:
+  replicas: 1
+  # Recreate: one replica, DB migrations run at startup; never two versions at once.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: hinode
+  template:
+    metadata:
+      labels:
+        app: hinode
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 10   # app has no SIGTERM handler
+      imagePullSecrets:
+        - name: forgejo-pull
+      # Keep the TLS name equal to the cert name; reach Stalwart on the host directly.
+      hostAliases:
+        - ip: "192.168.5.17"
+          hostnames: ["stalwart.navra.se"]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001    # numeric: image uses the name "appuser", kubelet can't verify names
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: hinode
+          # TODO: pin by digest (tag@sha256:...) once read from CI or the Forgejo package page.
+          image: forgejo.internal.navra.se/grynig/hinode:498541bd2a296ecdd95284cfe8a04d942e7afc78
+          ports:
+            - name: http
+              containerPort: 3030
+          envFrom:
+            - configMapRef:
+                name: hinode-config
+            - secretRef:
+                name: hinode-env
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          # Migrations run before the listener binds: allow up to 60 s.
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 20
+            failureThreshold: 3
+      volumes:
+        - name: tmp
+          emptyDir: {}

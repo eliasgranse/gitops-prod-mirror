@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: forgejo-pull
+    namespace: hinode
+type: kubernetes.io/dockerconfigjson
+stringData:
+    .dockerconfigjson: ENC[AES256_GCM,data:QEdZV8lVOyM/sDMQ900uQ4WxYu7Dyq/ZoOgDf1Z2KrI8/gF5HgsTS2Zi7xLAlKEApPVlYF0x5adTguQmAHEp8Qi63WzhUIVawaf+PdS5ximP3EE+MdzhSQRWerlw2aA1QS/0/+3QgOAVvGkh3DVUCl+61gqoFAw8VuJamYzQVGP1H0IAB7ZLq7CFZH1/9S/8r87+QLS9UMB2stSjvrqwi1y+p6m73QF8q8SXjUdXuCbFyQZndxk1xQ8Z3mplVHXIlItPZaw=,iv:AS4RyI/evJIA8KWFBOB8Em9O3yb23q4dFg+DA3NRnpM=,tag:Q6+CzWLtTjnyGF+7TKRpRw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBHbWx1VTJRdUtQakwwSmpo
+            YTNYenp2aFFaelY4MDU0cGE0SVVlbWh1a21zCmxFWW5JMzEvU1dtUTlEeXFEZlhH
+            dFZlbnZSekNGUjI0YTFkRzZ3cnJnaVEKLS0tIDJ0VzhZUDA2UHlJdnhLcWhhUUNM
+            N2hRbjNWOENVY3Z0TlliNDEwTUlQQTQKFEEcAwa5brcc+lvOuJXUecDErnnr9Zdp
+            ZtQZejTDleATcdEE2xb9BISElYnpKzbOV1Z8EAL6V9snpJA7ZQPejw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-06T17:30:12Z"
+    mac: ENC[AES256_GCM,data:t/RQUcUUw08AA6Dh4JOzvrnMYV8ci/kqQx+rg14VHsquDqFhrz3KN6JGVaBKCMIvKbGf4CUXpAgEEgtwS6+bihQiGjAXeqPoRRen1kdrg4e2dHb8NRjT+vExVb1KrsfGIKGW3SLB2G9zmFC1RrotJ+6O8knIJ6NjfWV1b5OBp4U=,iv:KIZCpX7PGBr080sCM6L8MrXktlEb4j29FDlLWDQ7JYI=,tag:aTj9mjP0fUBd30QOw4bgcA==,type:str]
+    version: 3.13.3

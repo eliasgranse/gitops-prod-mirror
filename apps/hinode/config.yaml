@@ -1,0 +1,21 @@
+# Non-secret settings. Secrets live in hinode-env (SOPS).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hinode-config
+  namespace: hinode
+data:
+  APP_HOST: "0.0.0.0"
+  APP_PORT: "3030"
+  RUST_LOG: "info"
+  SECURE_COOKIES: "true"
+  S3_INTERNAL_ENDPOINT: "http://host-rustfs:9000"
+  S3_PUBLIC_ENDPOINT: "https://s3.navra.se"
+  S3_REGION: "eu-north-1"
+  S3_BUCKET_NAME: "hinode-blobs"
+  SMTP_HOST: "stalwart.navra.se"
+  SMTP_PORT: "465"
+  SMTP_USERNAME: "noreply@grynig.com"
+  SMTP_FROM: "Grynig <noreply@grynig.com>"
+  # PLACEHOLDER: a noreply address cannot receive feedback. Replace with a real mailbox.
+  FEEDBACK_EMAIL: "noreply@grynig.com"
