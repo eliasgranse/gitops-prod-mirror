@@ -9,4 +9,4 @@
 creation_rules:
   - path_regex: .*\.sops\.ya?ml$
     encrypted_regex: ^(data|stringData)$
-    age: age1REPLACE_WITH_PUBLIC_KEY_FROM_age-keygen
+    age: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
