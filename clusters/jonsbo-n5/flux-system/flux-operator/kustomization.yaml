@@ -28,3 +28,15 @@ patches:
           limits:
             cpu: 1000m
             memory: 512Mi
+  # Web UI login (OIDC with Forgejo): the operator reads its web config from the
+  # Secret flux-web-config (flux-web-config.sops.yaml). Without this env var the
+  # UI runs anonymous and read-only.
+  - target:
+      kind: Deployment
+      name: flux-operator
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: WEB_CONFIG_SECRET_NAME
+          value: flux-web-config
