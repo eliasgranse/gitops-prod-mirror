@@ -33,7 +33,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: hinode
-          image: forgejo.internal.navra.se/grynig/hinode:498541bd2a296ecdd95284cfe8a04d942e7afc78@sha256:d9b5e87221c96716bf26c36a22e7dd53e578d6d2a2edc58f711820586ebee1cc
+          image: forgejo.internal.navra.se/grynig/hinode:1632032c7c94abc0f0d25193945f658a4441c77a@sha256:eff37a3ea0750273401f9d11cfef49481903f91f1d5fd02b6a54c8e806722d0d
           ports:
             - name: http
               containerPort: 3030
