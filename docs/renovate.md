@@ -1,6 +1,6 @@
 # Renovate
 
-Renovate runs weekly as a Forgejo Actions workflow (`.forgejo/workflows/renovate.yml`,
+Renovate runs daily, on every push to main, and when a dashboard or PR checkbox is ticked, as a Forgejo Actions workflow (`.forgejo/workflows/renovate.yml`,
 config `renovate.json`) and opens pull requests for new image versions (pinned by
 digest), Flux versions and Helm charts. It never merges. **Merging a PR deploys it**
 (Forgejo -> GitHub mirror -> Flux), so review the diff like any other change.

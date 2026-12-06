@@ -4,10 +4,24 @@
 name: renovate
 on:
   schedule:
-    - cron: "0 3 * * 1"   # Mondays 03:00 UTC (renovate.json also limits PRs to Monday mornings)
+    - cron: "0 3 * * *"        # daily 03:00 UTC
+  push:
+    branches: [main]           # after a merge: rebase the other PRs, pick up changes
+  issues:
+    types: [edited]            # ticking a box on the Dependency Dashboard
+  pull_request:
+    types: [edited]            # ticking the rebase/retry box on a Renovate PR
   workflow_dispatch:
+
+# Never two runs at once (a merge and a ticked box can arrive together).
+concurrency:
+  group: renovate
+  cancel-in-progress: false
+
 jobs:
   renovate:
+    # Renovate edits its own dashboard and PRs; without this it would trigger itself in a loop.
+    if: github.actor != 'renovate-bot'
     runs-on: docker
     container:
       image: ghcr.io/renovatebot/renovate:45.16.2@sha256:fe17ff673cbd219048865bbe55f9e813341cbb6ea3c3fed841494e72921ab1c7
