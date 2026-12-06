@@ -6,21 +6,43 @@
     ":semanticCommits"
   ],
   "timezone": "Europe/Stockholm",
-  "schedule": ["before 6am on monday"],
+  "schedule": [
+    "before 6am on monday"
+  ],
   "prConcurrentLimit": 5,
   "automerge": false,
   "dependencyDashboard": true,
   "flux": {
-    "managerFilePatterns": ["/^clusters/.+\\.ya?ml$/", "/^apps/.+\\.ya?ml$/"]
+    "managerFilePatterns": [
+      "/^clusters/.+\\.ya?ml$/",
+      "/^apps/.+\\.ya?ml$/"
+    ]
   },
   "kubernetes": {
-    "managerFilePatterns": ["/^apps/.+\\.ya?ml$/"]
+    "managerFilePatterns": [
+      "/^apps/.+\\.ya?ml$/"
+    ]
   },
   "packageRules": [
     {
       "description": "Vendored Flux Operator install.yaml is replaced by hand (see clusters/jonsbo-n5/flux-system/flux-operator/README.md)",
-      "matchFileNames": ["clusters/jonsbo-n5/flux-system/flux-operator/**"],
+      "matchFileNames": [
+        "clusters/jonsbo-n5/flux-system/flux-operator/**"
+      ],
       "enabled": false
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Trivy image (tag + digest) in the scan workflow",
+      "managerFilePatterns": [
+        "/^\\.forgejo/workflows/scan\\.yml$/"
+      ],
+      "matchStrings": [
+        "TRIVY_IMAGE: (?<depName>[^:\\s]+):(?<currentValue>[^@\\s]+)@(?<currentDigest>sha256:[a-f0-9]+)"
+      ],
+      "datasourceTemplate": "docker"
     }
   ]
 }

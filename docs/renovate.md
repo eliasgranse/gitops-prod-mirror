@@ -21,3 +21,12 @@ Run it by hand: Forgejo -> Homelab/gitops-prod -> Actions -> renovate -> Run wor
 - Renovate image is pinned in the workflow; Renovate bumps that file's other
   dependencies, so update the image tag here by hand now and then.
 - The vendored Flux Operator `install.yaml` is excluded (replace it by hand).
+
+## Security scan (Trivy)
+
+`.forgejo/workflows/scan.yml` runs Trivy on every PR, push to `main` and daily:
+manifest misconfigurations (HIGH/CRITICAL) and fixable HIGH/CRITICAL CVEs in every
+image referenced under `apps/` and `clusters/`. Trivy is a digest-pinned container
+image (`TRIVY_IMAGE`, bumped by Renovate); the `trivy-action` GitHub Action is
+deliberately not used (tag hijack in March 2026). The job has no secrets. A red run
+is a signal, not a merge block, until branch protection requires it.

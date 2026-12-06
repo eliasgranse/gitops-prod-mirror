@@ -1,0 +1,50 @@
+# Security scan with Trivy: Kubernetes manifest misconfigurations + known
+# vulnerabilities in every image the manifests reference. Report on PRs, daily
+# and on pushes to main. Gets no secrets.
+#
+# Trivy runs as a container image pinned by digest (no trivy-action: its tags
+# were hijacked in the March 2026 compromise). Renovate bumps TRIVY_IMAGE through
+# a PR (see renovate.json). Files reach Trivy with `docker cp` because the
+# Docker daemon (DinD) cannot see this job's filesystem.
+name: scan
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 3 * * *"   # daily 03:30 UTC: new CVEs appear in unchanged images
+  workflow_dispatch:
+
+env:
+  TRIVY_IMAGE: ghcr.io/aquasecurity/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: https://github.com/actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          persist-credentials: false
+
+      - name: Manifest misconfigurations
+        run: |
+          set -eu
+          docker create --name trivy-config "$TRIVY_IMAGE" \
+            config --severity HIGH,CRITICAL --exit-code 1 /src
+          docker cp . trivy-config:/src
+          docker start -a trivy-config
+
+      - name: Image vulnerabilities (fixable HIGH/CRITICAL)
+        run: |
+          set -eu
+          images=$(grep -rhoE '^[[:space:]-]*image:[[:space:]]*[^[:space:]#]+' apps clusters \
+                   | sed -E 's/^[[:space:]-]*image:[[:space:]]*//; s/["'"'"']//g' | sort -u)
+          echo "Images found:"; echo "$images"
+          rc=0
+          for img in $images; do
+            echo "::group::$img"
+            docker run --rm "$TRIVY_IMAGE" image --severity HIGH,CRITICAL \
+              --ignore-unfixed --exit-code 1 "$img" || rc=1
+            echo "::endgroup::"
+          done
+          exit $rc
