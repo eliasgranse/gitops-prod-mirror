@@ -6,7 +6,6 @@
     ":semanticCommits"
   ],
   "timezone": "Europe/Stockholm",
-  "schedule": ["before 6am on monday"],
   "prConcurrentLimit": 5,
   "automerge": false,
   "dependencyDashboard": true,
