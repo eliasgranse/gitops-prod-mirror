@@ -8,10 +8,12 @@ H=/home/node
 FJ="https://${FORGEJO_HOST}:${FORGEJO_MTLS_PORT}"
 
 mkdir -p "$H/workspace" "$H/bin"
-cp /config/forgejo-api "$H/bin/forgejo-api"
-chmod 0755 "$H/bin/forgejo-api"
+# install(1) replaces the destination file (unlink first) and sets the mode itself:
+# a plain cp copies the read-only mode of the ConfigMap file (0444) and then fails with
+# "Permission denied" on every restart after the first.
+install -m 0755 /config/forgejo-api "$H/bin/forgejo-api"
 # Read fresh at the start of each session in this directory.
-cp /config/WORKSPACE_CLAUDE.md "$H/workspace/CLAUDE.md"
+install -m 0644 /config/WORKSPACE_CLAUDE.md "$H/workspace/CLAUDE.md"
 
 # Git over the Forgejo mTLS listener. The insteadOf rewrite means plain
 # https://forgejo.internal.navra.se/... URLs (clone URLs shown by Forgejo, existing
