@@ -5,3 +5,4 @@ resources:
   - hinode.yaml
   - stalwart.yaml
   - sonarqube.yaml
+  - claude-code.yaml

@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: claude-forgejo
+    namespace: claude-code
+type: Opaque
+stringData:
+    token: ENC[AES256_GCM,data:B6luYgY98AKb0k0/wuzONZr9is4hiTkO9Ft1S+wtxnd43fs1F2TXuQ==,iv:YyPswWE4eBKB5kh5K8Il5Kkf5/2VWV2MMGzWhBuRIio=,tag:Jq18XPS5m31OSMR4isWOjw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrU0dJNkdEYzRCRWhvekdh
+            QjJBNW5lWUVZc2d4cVRDQU0zWXFkaFpyQzNrClQzcjdDZHlCaFNkWk5oMlUxL2h2
+            UjVmQzVxcnQzTHI0dk93Z2x0RVBjdjAKLS0tIFRTblNVMEFpWW5RNjZnZThLRmhy
+            RWNiNll0czVQRFdVcjlMamZwcnZkczQKGCYp8aosv6hsSYUEqJKJvMkdPRgspuH0
+            vb13YSc8KK72M3xo3O/pKl69NJ/NuhLC+5a4NIwxFaG0YHKuyt3oYA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-07T20:23:36Z"
+    mac: ENC[AES256_GCM,data:RTrumDXQQgZoymrsmFp4apeTRbLZMnnwDXnblYe4jAZC/NXXpwBZY7t3jzYodHzdLErdIys94G1xiD4eX+kLTLKrwzVsod+amCgYjYfv1WvSuqQVn9+szANFlrXMHj4dzJa/S1yQEC3UUjuOXQjBD52GUSkGViIkikgjbm3Xu6c=,iv:73gXtZXOtKdGwWBMHZXqOcURnjLcThOU8TZvKxKs5OQ=,tag:lGxpEZkg1sQTQTCbJRPjhg==,type:str]
+    version: 3.13.3

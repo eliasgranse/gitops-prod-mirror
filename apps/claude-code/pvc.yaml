@@ -1,0 +1,20 @@
+# The agent's whole $HOME: ~/.claude (OAuth login, settings, history), ~/.claude.json
+# (account/onboarding/trust state), ~/.gitconfig, ~/workspace (clones). Mounting the
+# whole home instead of two paths avoids a subPath file mount for ~/.claude.json
+# (which needs the file to exist and breaks write-by-rename).
+# local-path ignores the size (no quota); it is the intent, check `du` now and then.
+# local-path reclaimPolicy is Delete: deleting this PVC destroys the login. Flux
+# prune is disabled for it so removing the app from Git does not delete it silently.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: claude-code-home
+  namespace: claude-code
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi

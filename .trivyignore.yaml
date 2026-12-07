@@ -25,3 +25,16 @@ misconfigurations:
       runs non-root with all capabilities dropped except NET_BIND_SERVICE. Reviewed
       2026-12-06, re-check by 2027-06-06.
     expired_at: 2027-06-06
+  - id: KSV-0014
+    paths:
+      - apps/claude-code/deployment.yaml
+    statement: >-
+      The claude-code agent container keeps a writable root filesystem on purpose:
+      Claude Code writes state in places that are hard to enumerate across versions, and a
+      read-only root made its login state silently not persist in the earlier Docker setup.
+      The isolation does not rely on an immutable root: non-root uid 1000, all capabilities
+      dropped, no privilege escalation, seccomp RuntimeDefault, no Kubernetes API token and
+      no RBAC, restricted Pod Security namespace, egress NetworkPolicy (DNS, public 443/80
+      only, one mTLS path to Forgejo), ephemeral-storage limits. The init container is
+      read-only. Reviewed 2026-12-07, re-check by 2027-06-07.
+    expired_at: 2027-06-07

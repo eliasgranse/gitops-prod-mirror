@@ -1,0 +1,22 @@
+# One Flux Kustomization per app. Merging this registration deploys the Claude Code
+# agent: do it only after the Caddy mTLS listener (host, Ansible) and the ufw rule for
+# 8444 are in place and the two SOPS Secrets are committed. See
+# docs/claude-code-k3s-migration.md in the Ansible repo for the order.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: claude-code
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/claude-code
+  prune: true
+  wait: true
+  timeout: 15m
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age

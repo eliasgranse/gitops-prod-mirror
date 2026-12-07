@@ -1,0 +1,38 @@
+#!/bin/sh
+# Main process of the claude-code pod (runs as uid 1000, HOME=/home/node on the PVC).
+# Everything it writes is rewritten on every start, so a changed secret or a changed
+# Forgejo address takes effect with a pod restart.
+set -eu
+
+H=/home/node
+FJ="https://${FORGEJO_HOST}:${FORGEJO_MTLS_PORT}"
+
+mkdir -p "$H/workspace" "$H/bin"
+cp /config/forgejo-api "$H/bin/forgejo-api"
+chmod 0755 "$H/bin/forgejo-api"
+# Read fresh at the start of each session in this directory.
+cp /config/WORKSPACE_CLAUDE.md "$H/workspace/CLAUDE.md"
+
+# Git over the Forgejo mTLS listener. The insteadOf rewrite means plain
+# https://forgejo.internal.navra.se/... URLs (clone URLs shown by Forgejo, existing
+# remotes) work unchanged; the client certificate and the bot token are only ever
+# offered to that one URL prefix.
+git config --global "http.${FJ}/.sslCert" /etc/forgejo-mtls/tls.crt
+git config --global "http.${FJ}/.sslKey" /etc/forgejo-mtls/tls.key
+git config --global "url.${FJ}/.insteadOf" "https://${FORGEJO_HOST}/"
+git config --global "credential.${FJ}.helper" \
+  '!f() { echo "username=$CLAUDE_CODE_FORGEJO_USERNAME"; echo "password=$CLAUDE_CODE_FORGEJO_TOKEN"; }; f'
+git config --global user.name "$CLAUDE_CODE_FORGEJO_USERNAME"
+git config --global user.email "${CLAUDE_CODE_FORGEJO_USERNAME}@${FORGEJO_HOST}"
+
+cd "$H/workspace"
+
+# The one-time interactive login (kubectl exec -it ... claude) has not happened yet:
+# wait instead of crash-looping (a crash loop backs off to 5 minutes, which would
+# delay Remote Control long after the login is done).
+while [ ! -s "$H/.claude/.credentials.json" ]; do
+  echo "claude-code: not logged in yet, waiting. Run: kubectl -n claude-code exec -it deploy/claude-code -- claude"
+  sleep 15
+done
+
+exec claude rc

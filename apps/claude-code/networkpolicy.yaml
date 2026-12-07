@@ -1,0 +1,68 @@
+# Enforced by k3s' embedded kube-router network policy controller (no
+# --disable-network-policy in the k3s config; see docs/claude-code-k3s-migration.md
+# in the Ansible repo for how that was checked and what to test live).
+#
+# 1. Ingress: nothing may connect to the agent. Remote Control is outbound-only.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: claude-code
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+---
+# 2. Egress: DNS, the public internet on 443/80 only, and ONE path to Forgejo.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: claude-code-egress
+  namespace: claude-code
+spec:
+  podSelector:
+    matchLabels:
+      app: claude-code
+  policyTypes: ["Egress"]
+  egress:
+    # Cluster DNS (CoreDNS) only. No other pod, no Service, no API server
+    # (the pod cannot reach 10.43.0.1:443 either: 10.0.0.0/8 is excluded below).
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Internet: HTTPS/HTTP to anything that is not private, cluster-internal or
+    # link-local (covers pod/service CIDRs 10.42/10.43, the LAN 192.168/16, Docker
+    # bridges 172.16/12, Tailscale 100.64/10, cloud metadata 169.254/16).
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 80
+    # Forgejo: the host's Caddy mTLS listener (forgejo.internal.navra.se:8444),
+    # on the node IP, and nothing else on the host (not 443, not 22, not 8083).
+    # The node IP comes from a DHCP lease: if it changes, update this and the
+    # hostAliases in deployment.yaml (the Ansible repo has the same address in
+    # the k3s role).
+    - to:
+        - ipBlock:
+            cidr: 192.168.5.17/32
+      ports:
+        - protocol: TCP
+          port: 8444

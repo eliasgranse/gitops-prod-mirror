@@ -1,0 +1,15 @@
+#!/bin/sh
+# Forgejo REST API as the bot account, through the mTLS listener.
+#   forgejo-api GET /repos/Homelab/gitops-prod/pulls
+#   forgejo-api POST /repos/Homelab/gitops-prod/issues -d '{"title":"x"}'
+set -eu
+[ $# -ge 2 ] || { echo "usage: forgejo-api METHOD /path [curl args...]" >&2; exit 2; }
+method=$1
+path=$2
+shift 2
+exec curl -sS --fail-with-body \
+  --cert /etc/forgejo-mtls/tls.crt --key /etc/forgejo-mtls/tls.key \
+  -H "Authorization: token ${CLAUDE_CODE_FORGEJO_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -X "$method" \
+  "https://${FORGEJO_HOST}:${FORGEJO_MTLS_PORT}/api/v1${path}" "$@"
