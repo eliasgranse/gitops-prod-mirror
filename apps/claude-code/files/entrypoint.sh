@@ -29,11 +29,15 @@ git config --global user.email "${CLAUDE_CODE_FORGEJO_USERNAME}@${FORGEJO_HOST}"
 
 cd "$H/workspace"
 
-# The one-time interactive login (kubectl exec -it ... claude) has not happened yet:
-# wait instead of crash-looping (a crash loop backs off to 5 minutes, which would
-# delay Remote Control long after the login is done).
-while [ ! -s "$H/.claude/.credentials.json" ]; do
-  echo "claude-code: not logged in yet, waiting. Run: kubectl -n claude-code exec -it deploy/claude-code -- claude"
+# The one-time interactive login (kubectl exec -it ... claude) has not happened yet, or
+# the workspace trust dialog was not accepted in it (`claude rc` then exits 1 with
+# "Workspace not trusted"): wait instead of crash-looping (a crash loop backs off to
+# 5 minutes, which would delay Remote Control long after the login is done).
+trusted() {
+  node -e 'try{const p=JSON.parse(require("fs").readFileSync(process.env.HOME+"/.claude.json","utf8")).projects||{};process.exit((p[process.cwd()]||{}).hasTrustDialogAccepted?0:1)}catch(e){process.exit(1)}'
+}
+while [ ! -s "$H/.claude/.credentials.json" ] || ! trusted; do
+  echo "claude-code: not logged in or workspace not trusted yet, waiting. Run: kubectl -n claude-code exec -it deploy/claude-code -- claude  (accept the trust dialog)"
   sleep 15
 done
 
