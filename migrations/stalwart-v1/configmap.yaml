@@ -1,0 +1,45 @@
+# Source (0.16.27) and target (1.x) store definitions for stalwart-migrate.
+# The migrator reads everything else (blob store, S3 keys, relay, ACME, DKIM, listeners)
+# from the source store's own settings, so only the two data stores are named here.
+#
+# The DB password is NOT in these files: authSecret reads it from the environment
+# variable STALWART_DB_PASSWORD (same SOPS Secret `stalwart-env` as the Deployment).
+# Same PostgreSQL role for both databases, so one password.
+# Fallback if the migrator rejects the EnvironmentVariable form: the Pod also mounts the
+# Secret at /run/secrets/stalwart, so change authSecret to
+#   {"@type": "File", "filePath": "/run/secrets/stalwart/STALWART_DB_PASSWORD"}
+#
+# target.json is byte-for-byte what the 1.x Deployment's /etc/stalwart/config.json
+# must contain (apps/stalwart/config.yaml, see README).
+#
+# NOT part of any Flux path: apply by hand (README).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: stalwart-migrate-config
+  namespace: stalwart
+data:
+  source.json: |
+    {
+      "@type": "PostgreSql",
+      "host": "host-postgres",
+      "port": 5432,
+      "database": "stalwart",
+      "authUsername": "stalwart",
+      "authSecret": {
+        "@type": "EnvironmentVariable",
+        "variableName": "STALWART_DB_PASSWORD"
+      }
+    }
+  target.json: |
+    {
+      "@type": "PostgreSql",
+      "host": "host-postgres",
+      "port": 5432,
+      "database": "stalwart_v1",
+      "authUsername": "stalwart",
+      "authSecret": {
+        "@type": "EnvironmentVariable",
+        "variableName": "STALWART_DB_PASSWORD"
+      }
+    }

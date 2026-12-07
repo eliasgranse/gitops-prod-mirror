@@ -1,0 +1,75 @@
+# One-off toolbox Pod for the Stalwart 0.16.27 -> 1.x data migration.
+#
+# A Pod, not a Job, because `stalwart-migrate prepare` is interactive and needs a TTY
+# (`kubectl exec -it`). The container just sleeps; every migrator command is an exec.
+# State directory = emptyDir: it lives as long as THIS pod does, so keep the pod until the
+# run is finished and copy the state dir out (README) before deleting it. Rollback needs it.
+#
+# Reaches host-postgres:5432 and host-rustfs:9000 through the selector-less Services that
+# apps/stalwart/host-services.yaml already defines in this namespace.
+# NOT part of any Flux path: apply by hand (README).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: stalwart-migrate
+  namespace: stalwart
+  labels:
+    app: stalwart-migrate
+spec:
+  restartPolicy: Never
+  enableServiceLinks: false
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 2000     # numeric uid/gid of the image's "stalwart" user
+    runAsGroup: 2000
+    fsGroup: 2000       # makes the emptyDir volumes writable
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: migrate
+      # 1.1.0 writes stores for Stalwart 1.2.3 and requires it; the target server is 1.2.4.
+      # Index digest (linux/amd64 + linux/arm64) read from Docker Hub 2026-12-07.
+      image: stalwartlabs/stalwart-migrate:1.1.0@sha256:3093cbe5942719ab0280cc687e6c1d3ee85f1c85ab15a89ea03c41380763c7d4
+      # The image ENTRYPOINT is stalwart-migrate; override it so the pod stays up.
+      # Debian trixie-slim base, so /bin/sleep exists.
+      command: ["sleep", "infinity"]
+      env:
+        - name: STALWART_DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: stalwart-env
+              key: STALWART_DB_PASSWORD
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: config
+          mountPath: /etc/stalwart-migrate-config
+          readOnly: true
+        - name: secrets
+          mountPath: /run/secrets/stalwart
+          readOnly: true
+        - name: state
+          mountPath: /var/lib/stalwart-migrate
+        - name: tmp
+          mountPath: /tmp
+      resources:
+        requests:
+          cpu: 100m
+          memory: 256Mi
+        limits:
+          memory: 1Gi
+  volumes:
+    - name: config
+      configMap:
+        name: stalwart-migrate-config
+    - name: secrets
+      secret:
+        secretName: stalwart-env
+    - name: state
+      emptyDir: {}
+    - name: tmp
+      emptyDir: {}
