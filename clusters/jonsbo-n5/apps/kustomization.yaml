@@ -3,3 +3,4 @@ kind: Kustomization
 # One Flux Kustomization file per app goes here.
 resources:
   - hinode.yaml
+  - stalwart.yaml
