@@ -105,11 +105,6 @@ spec:
                 secretKeyRef:
                   name: stalwart-env
                   key: STALWART_DB_PASSWORD
-            # One restart after the 0.16 -> 1.x migration adds the permissions that 1.2.4
-            # introduced (branding, messaging gateways) to the default roles. REMOVE this
-            # variable in a follow-up commit once the admin can see them.
-            - name: STALWART_UPDATE_ROLE_PERMISSIONS
-              value: "true"
           securityContext:
             runAsNonRoot: true
             allowPrivilegeEscalation: false
