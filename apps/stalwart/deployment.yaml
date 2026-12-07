@@ -87,7 +87,7 @@ spec:
             failureThreshold: 3
       containers:
         - name: stalwart
-          image: stalwartlabs/stalwart:v0.16.6@sha256:33f2fddf3761b2b302bad8fa45eab540d645bda91e128d8f0c446b84417a5d0b
+          image: stalwartlabs/stalwart:v0.16.27@sha256:c429b311c93db5606598abc1c68225a85a6953183848ae01bee9c6a98885836c
           # Image default is: stalwart --config /etc/stalwart/config.json
           ports:
             # Mail listeners are stored in the database, so Stalwart binds these
