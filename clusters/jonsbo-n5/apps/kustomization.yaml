@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - hinode.yaml
   - stalwart.yaml
+  - sonarqube.yaml

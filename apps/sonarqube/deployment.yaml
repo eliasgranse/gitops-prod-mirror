@@ -1,0 +1,108 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sonarqube
+  namespace: sonarqube
+spec:
+  replicas: 1
+  # Recreate: one replica, and two SonarQube instances must never share the database.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: sonarqube
+  template:
+    metadata:
+      labels:
+        app: sonarqube
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000     # numeric uid of the image's "sonarqube" user
+        runAsGroup: 1000
+        fsGroup: 1000       # makes the emptyDir volumes writable
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sonarqube
+          # Community Edition 26.7.0.124771, the exact build that ran under Swarm
+          # (the tag was re-pushed since, the digest is what counts). The floating
+          # "community" tag is now 26.12: a major upgrade, do not follow it blindly,
+          # a rollback to Swarm is not possible after the DB schema migrates.
+          image: sonarqube:26.7.0.124771-community@sha256:160bd2f6a3485bd09b655ef22dd63c02bd1fa7ba82aa5d9973fd010b8bcca0b3
+          ports:
+            - name: http
+              containerPort: 9000
+          env:
+            - name: SONAR_JDBC_URL
+              value: jdbc:postgresql://host-postgres:5432/sonarqube
+            - name: SONAR_JDBC_USERNAME
+              value: sonarqube
+            - name: SONAR_JDBC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sonarqube-env
+                  key: SONAR_JDBC_PASSWORD
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          # Everything SonarQube writes, as in the image's own VOLUMEs. All of it is
+          # rebuildable (Elasticsearch index is rebuilt from the database at start),
+          # all real state is in Postgres. No plugins are installed
+          # (extensions/plugins only held a README on Swarm). The embedded
+          # Elasticsearch needs the host's vm.max_map_count >= 262144 and nofile
+          # >= 65535: both are node-wide and already set (see the runbook).
+          volumeMounts:
+            - name: data
+              mountPath: /opt/sonarqube/data
+            - name: temp
+              mountPath: /opt/sonarqube/temp
+            - name: logs
+              mountPath: /opt/sonarqube/logs
+            - name: ext-downloads
+              mountPath: /opt/sonarqube/extensions/downloads
+            - name: ext-plugins
+              mountPath: /opt/sonarqube/extensions/plugins
+            - name: tmp
+              mountPath: /tmp
+          # Swarm ran it without limits and it used about 1.5 GiB. Three JVMs
+          # (web, compute engine, search) at 512 MB heap each, plus off-heap.
+          resources:
+            requests:
+              cpu: 200m
+              memory: 2Gi
+            limits:
+              memory: 3Gi
+          # /api/system/status answers 200 with a JSON status (STARTING, UP, ...)
+          # without login. The image has no curl, so kubelet's HTTP probe is all
+          # we get; it proves the web server answers, not that status is UP.
+          startupProbe:
+            httpGet: {path: /api/system/status, port: http}
+            periodSeconds: 10
+            failureThreshold: 60   # up to 10 min: first start rebuilds the search index
+          readinessProbe:
+            httpGet: {path: /api/system/status, port: http}
+            periodSeconds: 15
+          livenessProbe:
+            httpGet: {path: /api/system/status, port: http}
+            periodSeconds: 30
+            failureThreshold: 5
+            timeoutSeconds: 5
+      volumes:
+        - name: data
+          emptyDir: {}
+        - name: temp
+          emptyDir: {}
+        - name: logs
+          emptyDir: {}
+        - name: ext-downloads
+          emptyDir: {}
+        - name: ext-plugins
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}

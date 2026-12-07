@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: sonarqube-env
+    namespace: sonarqube
+type: Opaque
+stringData:
+    SONAR_JDBC_PASSWORD: ENC[AES256_GCM,data:Ztplj6fFOd5ufuvfMcOjF9PkBweHohW9XerVoT8kyk7Gsmh+255h3EV8RQI=,iv:XRMw+l6pIPky/4Igi1BAm4/jT+FU8VtzlV4YEm35JXI=,tag:J2tnEZuListHXBOygcbfpg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBzSU9JbjlDLytCdG5td3lK
+            Nyt5RmhvTjRocjcxRkJzNm1DMWxVbENZZGx3CmNreVp6OW9RUm56bUlMNTJNMDA2
+            ZEVTMWdoS29TMzdtRXZ1dXRwTXM0RTAKLS0tIGJZenZGWEMzMXVWeEdlOXhxN2RS
+            M3d3MVIwZCtVaWZZQm1MMnhyVWxucDgKa0yvhaN1fva7LPseRfvTrEeq3WrfXSlq
+            riNZRcabC/nlQx8LxURll57//Vk5kC/2N2IuHSaAdZ/IL97lZFw1Mg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-07T19:48:56Z"
+    mac: ENC[AES256_GCM,data:J3tAhdFqgKBi56DwV3CFWNVvSOt9jAfjbF6pp3R3xiMiq74lBRsdYL2k7gnG/WopFDqKXZxT86yFppe9FMlEenYQ9iNgGLxPu/oVA10p7w1MBaLB2VUqoxzIJG1HCysvY9ouCVI9fRuSoQADFpuPOm5LMas2yXKa6QRz4Uw2VNY=,iv:cCUor5pvHlyYCGcBuq2kTeINfZMb2lAOGpdRzL6G1EU=,tag:zddi4mUP/VW2+YOCjJdnSQ==,type:str]
+    version: 3.13.3

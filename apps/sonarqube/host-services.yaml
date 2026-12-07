@@ -1,0 +1,29 @@
+# Postgres runs natively on the host, not in the cluster. A selector-less Service +
+# EndpointSlice gives the pod a stable in-cluster name for it (host-postgres:5432).
+# Traffic goes pod -> node IP 192.168.5.17; ufw allows it via
+# firewall_k3s_pod_to_host_rules, pg_hba allows user/db "sonarqube" from the pod CIDR.
+apiVersion: v1
+kind: Service
+metadata:
+  name: host-postgres
+  namespace: sonarqube
+spec:
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: host-postgres
+  namespace: sonarqube
+  labels:
+    kubernetes.io/service-name: host-postgres
+addressType: IPv4
+ports:
+  - name: postgres
+    port: 5432
+    protocol: TCP
+endpoints:
+  - addresses: ["192.168.5.17"]
