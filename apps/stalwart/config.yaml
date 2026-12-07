@@ -1,7 +1,9 @@
-# Stalwart v0.16 keeps domains, accounts, listeners, DKIM, ACME, relay and the blob
+# Stalwart 1.x keeps domains, accounts, listeners, DKIM, ACME, relay and the blob
 # and lookup store settings in Postgres. config.json is only the bootstrap that points
 # at that database. The DB password is not here: authSecret names an environment
 # variable, which comes from the SOPS Secret stalwart-env.
+# Database stalwart_v1 is the target of stalwart-migrate (migrations/stalwart-v1/); the
+# old 0.16 database `stalwart` stays untouched as the rollback source.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -13,7 +15,7 @@ data:
       "@type": "PostgreSql",
       "host": "host-postgres",
       "port": 5432,
-      "database": "stalwart",
+      "database": "stalwart_v1",
       "authUsername": "stalwart",
       "authSecret": {
         "@type": "EnvironmentVariable",
