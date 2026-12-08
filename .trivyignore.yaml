@@ -404,3 +404,13 @@ vulnerabilities:
       Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
       release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
     expired_at: 2027-01-07
+  - id: CVE-2026-140118
+    statement: >-
+      npm-bundled tar 7.5.22 in node:22.23.5-bookworm (claude-code agent; newest 22.x). Fix is tar 8.0.0,
+      only upstream can ship it. Appeared in the Trivy DB 2026-12-08. Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140119
+    statement: >-
+      npm-bundled tar 7.5.22 in node:22.23.5-bookworm (claude-code agent; newest 22.x). Fix is tar 8.0.0,
+      only upstream can ship it. Appeared in the Trivy DB 2026-12-08. Re-check by 2027-01-07.
+    expired_at: 2027-01-07
