@@ -210,3 +210,188 @@ vulnerabilities:
       Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
       Reviewed 2026-12-08, re-check by 2027-01-07.
     expired_at: 2027-01-07
+  - id: CVE-2025-6020
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-102276
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-102278
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-107891
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-124851
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-13149
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-137197
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-137198
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-137199
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140044
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140229
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140230
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140231
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140234
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140235
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140236
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140238
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140239
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140240
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140241
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140242
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140244
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140245
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140246
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140247
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140248
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140249
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140250
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140251
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-140252
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-14257
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-33671
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-48815
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-69152
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-69192
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-85091
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-9496
+    statement: >-
+      Fixable CVE in node:22.23.5-bookworm, redis:7.4.9-alpine or stalwart v1.2.4. Newest
+      release of each still ships it (checked 2026-12-08). Re-check by 2027-01-07.
+    expired_at: 2027-01-07
