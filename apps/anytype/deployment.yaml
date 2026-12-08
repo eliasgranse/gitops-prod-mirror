@@ -41,7 +41,7 @@ spec:
             readOnlyRootFilesystem: true
             capabilities: {drop: ["ALL"]}
           volumeMounts:
-            - {name: state, mountPath: /data/db, subPath: mongo}
+            - {name: state, mountPath: /data/db, subPath: mongo-1}
             - {name: tmp, mountPath: /tmp}
           resources:
             requests: {cpu: 50m, memory: 256Mi}
@@ -54,8 +54,8 @@ spec:
         - name: redis
           image: redis/redis-stack-server:7.2.0-v20@sha256:510eff3742421043ace349f53ff071618520ea1f13d4d7826a65986784b8c36f
           restartPolicy: Always
-          # Holds the filenode index: AOF on, RedisBloom module comes with the stack image.
-          args: [redis-stack-server, --port, "6381", --bind, 127.0.0.1, --appendonly, "yes", --dir, /data, --maxmemory, 256mb]
+          # Same command as upstream's compose; RedisBloom is needed by the filenode.
+          args: [redis-server, --port, "6381", --bind, 127.0.0.1, --dir, /data/, --appendonly, "yes", --maxmemory, 256mb, --maxmemory-policy, noeviction, --protected-mode, "no", --loadmodule, /opt/redis-stack/lib/redisbloom.so]
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -84,7 +84,8 @@ spec:
               drop: ["ALL"]
               add: ["NET_BIND_SERVICE"]
           volumeMounts:
-            - {name: config, mountPath: /etc/any-sync-coordinator, readOnly: true}
+            - {name: cfg-coordinator, mountPath: /etc/any-sync-coordinator, readOnly: true}
+            - {name: state, mountPath: /networkStore, subPath: networkStore/any-sync-coordinator}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 512Mi}
@@ -101,7 +102,8 @@ spec:
               drop: ["ALL"]
               add: ["NET_BIND_SERVICE"]
           volumeMounts:
-            - {name: config, mountPath: /etc/any-sync-consensusnode, readOnly: true}
+            - {name: cfg-consensusnode, mountPath: /etc/any-sync-consensusnode, readOnly: true}
+            - {name: state, mountPath: /networkStore, subPath: networkStore/any-sync-consensusnode}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 512Mi}
@@ -117,7 +119,9 @@ spec:
               drop: ["ALL"]
               add: ["NET_BIND_SERVICE"]
           volumeMounts:
-            - {name: config, mountPath: /etc/any-sync-filenode, readOnly: true}
+            - {name: cfg-filenode, mountPath: /etc/any-sync-filenode, readOnly: true}
+            - {name: aws, mountPath: /root/.aws, readOnly: true}
+            - {name: state, mountPath: /networkStore, subPath: networkStore/any-sync-filenode}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 512Mi}
@@ -133,8 +137,11 @@ spec:
               drop: ["ALL"]
               add: ["NET_BIND_SERVICE"]
           volumeMounts:
-            - {name: config, mountPath: /etc/any-sync-node-1, readOnly: true}
-            - {name: state, mountPath: /storage, subPath: storage/any-sync-node-1}
+            - {name: cfg-node-1, mountPath: /etc/any-sync-node, readOnly: true}
+            - {name: aws, mountPath: /root/.aws, readOnly: true}
+            - {name: state, mountPath: /storage, subPath: any-sync-node-1}
+            - {name: state, mountPath: /anyStorage, subPath: anyStorage/any-sync-node-1}
+            - {name: state, mountPath: /networkStore, subPath: networkStore/any-sync-node-1}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 512Mi}
@@ -150,8 +157,11 @@ spec:
               drop: ["ALL"]
               add: ["NET_BIND_SERVICE"]
           volumeMounts:
-            - {name: config, mountPath: /etc/any-sync-node-2, readOnly: true}
-            - {name: state, mountPath: /storage, subPath: storage/any-sync-node-2}
+            - {name: cfg-node-2, mountPath: /etc/any-sync-node, readOnly: true}
+            - {name: aws, mountPath: /root/.aws, readOnly: true}
+            - {name: state, mountPath: /storage, subPath: any-sync-node-2}
+            - {name: state, mountPath: /anyStorage, subPath: anyStorage/any-sync-node-2}
+            - {name: state, mountPath: /networkStore, subPath: networkStore/any-sync-node-2}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 512Mi}
@@ -167,8 +177,11 @@ spec:
               drop: ["ALL"]
               add: ["NET_BIND_SERVICE"]
           volumeMounts:
-            - {name: config, mountPath: /etc/any-sync-node-3, readOnly: true}
-            - {name: state, mountPath: /storage, subPath: storage/any-sync-node-3}
+            - {name: cfg-node-3, mountPath: /etc/any-sync-node, readOnly: true}
+            - {name: aws, mountPath: /root/.aws, readOnly: true}
+            - {name: state, mountPath: /storage, subPath: any-sync-node-3}
+            - {name: state, mountPath: /anyStorage, subPath: anyStorage/any-sync-node-3}
+            - {name: state, mountPath: /networkStore, subPath: networkStore/any-sync-node-3}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 512Mi}
@@ -178,7 +191,45 @@ spec:
         # Existing compose state, in place (no copy, rollback uses the same directories).
         - name: state
           hostPath: {path: /var/lib/anytype, type: Directory}
-        # Generated configs hold account keys: Secret, built from the live files.
-        - name: config
+        # S3 credentials for RustFS (compose: ./etc/.aws).
+        - name: aws
           secret:
             secretName: anytype-config
+            items:
+              - {key: aws-credentials, path: credentials}
+        - name: cfg-coordinator
+          secret:
+            secretName: anytype-config
+            items:
+              - {key: coordinator.config.yml, path: config.yml}
+              - {key: coordinator.network.yml, path: network.yml}
+        - name: cfg-consensusnode
+          secret:
+            secretName: anytype-config
+            items:
+              - {key: consensusnode.config.yml, path: config.yml}
+              - {key: consensusnode.network.yml, path: network.yml}
+        - name: cfg-filenode
+          secret:
+            secretName: anytype-config
+            items:
+              - {key: filenode.config.yml, path: config.yml}
+              - {key: filenode.network.yml, path: network.yml}
+        - name: cfg-node-1
+          secret:
+            secretName: anytype-config
+            items:
+              - {key: node-1.config.yml, path: config.yml}
+              - {key: node-1.network.yml, path: network.yml}
+        - name: cfg-node-2
+          secret:
+            secretName: anytype-config
+            items:
+              - {key: node-2.config.yml, path: config.yml}
+              - {key: node-2.network.yml, path: network.yml}
+        - name: cfg-node-3
+          secret:
+            secretName: anytype-config
+            items:
+              - {key: node-3.config.yml, path: config.yml}
+              - {key: node-3.network.yml, path: network.yml}
