@@ -14,7 +14,10 @@ Run it by hand: Forgejo -> Homelab/gitops-prod -> Actions -> renovate -> Run wor
 2. As that user: Settings -> Applications -> new token with scopes
    `write:repository`, `write:issue`, `read:user`, `read:organization`.
 3. Homelab/gitops-prod -> Settings -> Actions -> Secrets: add `RENOVATE_TOKEN`.
-4. Make sure Actions are enabled for the repo (Settings -> Repository -> Actions).
+4. Add `RENOVATE_GITHUB_COM_TOKEN` (secret, repo or org): a fine-grained github.com token with no
+   permissions, public repos read-only. Without it Renovate hits GitHub's anonymous rate limit
+   and opens no PRs.
+5. Make sure Actions are enabled for the repo (Settings -> Repository -> Actions).
 
 ## Notes
 
