@@ -38,9 +38,11 @@ spec:
             runAsUser: 999      # matches the data ownership on the host
             runAsGroup: 999
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities: {drop: ["ALL"]}
           volumeMounts:
             - {name: state, mountPath: /data/db, subPath: mongo}
+            - {name: tmp, mountPath: /tmp}
           resources:
             requests: {cpu: 50m, memory: 256Mi}
             limits: {memory: 768Mi}
@@ -56,9 +58,11 @@ spec:
           args: [redis-stack-server, --port, "6381", --bind, 127.0.0.1, --appendonly, "yes", --dir, /data, --maxmemory, 256mb]
           securityContext:
             allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
             capabilities: {drop: ["ALL"]}
           volumeMounts:
             - {name: state, mountPath: /data, subPath: redis}
+            - {name: tmp, mountPath: /tmp}
           resources:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 320Mi}
@@ -169,6 +173,8 @@ spec:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 512Mi}
       volumes:
+        - name: tmp
+          emptyDir: {}
         # Existing compose state, in place (no copy, rollback uses the same directories).
         - name: state
           hostPath: {path: /var/lib/anytype, type: Directory}
