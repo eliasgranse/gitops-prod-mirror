@@ -1,6 +1,10 @@
 # Runs Renovate against this repo on the Forgejo runner. Renovate only opens
 # pull requests; merging one is what deploys (Forgejo -> mirror -> Flux).
-# Needs the repo secret RENOVATE_TOKEN (see docs/renovate.md).
+# Needs the repo secret RENOVATE_TOKEN (see docs/renovate.md) and the secret
+# RENOVATE_GITHUB_COM_TOKEN: a fine-grained github.com token with NO permissions (public
+# repos, read-only) so lookups of GitHub releases do not hit the anonymous rate limit.
+# Forgejo forbids secret names starting with GITHUB_, hence the mapping below.
+# Same setup as Grynig/Hinode's renovate workflow.
 name: renovate
 on:
   schedule:
@@ -31,6 +35,7 @@ jobs:
           RENOVATE_PLATFORM: forgejo
           RENOVATE_ENDPOINT: https://forgejo.internal.navra.se/api/v1
           RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          GITHUB_COM_TOKEN: ${{ secrets.RENOVATE_GITHUB_COM_TOKEN }}
           RENOVATE_REPOSITORIES: Homelab/gitops-prod
           RENOVATE_GIT_AUTHOR: "Renovate Bot <renovate-bot@users.noreply.forgejo.internal.navra.se>"
           LOG_LEVEL: info
