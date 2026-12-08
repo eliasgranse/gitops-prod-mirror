@@ -4,6 +4,6 @@
   "private": true,
   "description": "Pins the claude CLI version for the claude-code pod (installed by the init container with npm ci)",
   "dependencies": {
-    "@anthropic-ai/claude-code": "2.1.332"
+    "@anthropic-ai/claude-code": "2.1.337"
   }
 }
