@@ -38,3 +38,13 @@ misconfigurations:
       only, one mTLS path to Forgejo), ephemeral-storage limits. The init container is
       read-only. Reviewed 2026-12-07, re-check by 2027-06-07.
     expired_at: 2027-06-07
+  - id: KSV-0024
+    paths:
+      - apps/anytype/deployment.yaml
+    statement: >-
+      any-sync clients connect straight to TCP 1001-1006 / UDP 1011-1016 on the node
+      (own protocol, not HTTP, so no Traefik; hostPort keeps the ports and DNS name
+      unchanged and clients need no reconfiguration). The namespace is labelled
+      pod-security enforce=privileged for this reason. Access is limited to LAN/VPN by
+      the host DOCKER-USER rules. Reviewed 2026-12-08, re-check by 2027-06-08.
+    expired_at: 2027-06-08

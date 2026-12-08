@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: anytype
+resources:
+  - namespace.yaml
+  - host-services.yaml
+  # TODO before cutover: add anytype-config.sops.yaml (Secret "anytype-config", built
+  # from the live configs, SOPS-encrypted). See README.md. The Deployment references it.
+  - deployment.yaml

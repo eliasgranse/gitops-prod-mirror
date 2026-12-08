@@ -1,0 +1,27 @@
+# RustFS runs natively on the host. Selector-less Service + EndpointSlice give pods a
+# stable name (host-rustfs:9000), as in apps/stalwart.
+apiVersion: v1
+kind: Service
+metadata:
+  name: host-rustfs
+  namespace: anytype
+spec:
+  ports:
+    - name: s3
+      port: 9000
+      targetPort: 9000
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: host-rustfs
+  namespace: anytype
+  labels:
+    kubernetes.io/service-name: host-rustfs
+addressType: IPv4
+ports:
+  - name: s3
+    port: 9000
+    protocol: TCP
+endpoints:
+  - addresses: ["192.168.5.17"]

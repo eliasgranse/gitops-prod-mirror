@@ -1,0 +1,20 @@
+# One Flux Kustomization per app. Not yet listed in kustomization.yaml: registered at cutover,
+# only after `docker compose stop` of the old stack (same hostPorts and data directories).
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: anytype
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  path: ./apps/anytype
+  prune: true
+  wait: true
+  timeout: 5m
+  decryption:
+    provider: sops
+    secretRef:
+      name: sops-age

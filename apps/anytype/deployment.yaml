@@ -1,0 +1,178 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: anytype
+  namespace: anytype
+spec:
+  replicas: 1
+  # Recreate: one replica; hostPorts and the data directories must never be shared with
+  # the docker compose stack (stop compose first).
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: anytype
+  template:
+    metadata:
+      labels:
+        app: anytype
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      # One network namespace: map the compose service names to loopback so the generated
+      # configs stay as they are.
+      hostAliases:
+        - ip: 127.0.0.1
+          hostnames: [mongo-1, redis, coordinator, consensusnode, filenode, any-sync-node-1, any-sync-node-2, any-sync-node-3]
+      initContainers:
+        - name: mongo
+          image: mongo:7.0.28@sha256:4510cf3d7050003e958745adb25d2deb3fb907430716162d9cc1a92eda2a6047
+          restartPolicy: Always
+          args: [--replSet, rs0, --port, "27001", --bind_ip, 127.0.0.1]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999      # matches the data ownership on the host
+            runAsGroup: 999
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: state, mountPath: /data/db, subPath: mongo}
+          resources:
+            requests: {cpu: 50m, memory: 256Mi}
+            limits: {memory: 768Mi}
+          startupProbe:
+            exec:
+              command: [mongosh, --quiet, --port, "27001", --eval, "db.adminCommand('ping')"]
+            periodSeconds: 2
+            failureThreshold: 60
+        - name: redis
+          image: redis/redis-stack-server:7.2.0-v6@sha256:92f0d6f0d2eb2582511f907f5bffbbedf10970e2427f4433ae2d3bec7e409c8b
+          restartPolicy: Always
+          # Holds the filenode index: AOF on, RedisBloom module comes with the stack image.
+          args: [redis-stack-server, --port, "6381", --bind, 127.0.0.1, --appendonly, "yes", --dir, /data, --maxmemory, 256mb]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: state, mountPath: /data, subPath: redis}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 320Mi}
+          startupProbe:
+            exec:
+              command: [redis-cli, -h, 127.0.0.1, -p, "6381", ping]
+            periodSeconds: 1
+            failureThreshold: 30
+        - name: coordinator
+          image: ghcr.io/anyproto/any-sync-coordinator:v0.13.0@sha256:488c96b9c57935919ae33bc500c8497df5576f7b9d16e3905bfa6c6608433cc6
+          restartPolicy: Always
+          ports:
+            - {name: coord-tcp, containerPort: 1004, hostPort: 1004, protocol: TCP}
+            - {name: coord-quic, containerPort: 1014, hostPort: 1014, protocol: UDP}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_BIND_SERVICE"]
+          volumeMounts:
+            - {name: config, mountPath: /etc/any-sync-coordinator, readOnly: true}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 512Mi}
+      containers:
+        - name: consensusnode
+          image: ghcr.io/anyproto/any-sync-consensusnode:v0.13.0@sha256:39e747c6c14ffe4eb94e1c96fbf9ffbe9aacf2289a6e02cc1fc78d7673b28f09
+          ports:
+            - {name: cons-tcp, containerPort: 1006, hostPort: 1006, protocol: TCP}
+            - {name: cons-quic, containerPort: 1016, hostPort: 1016, protocol: UDP}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_BIND_SERVICE"]
+          volumeMounts:
+            - {name: config, mountPath: /etc/any-sync-consensusnode, readOnly: true}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 512Mi}
+        - name: filenode
+          image: ghcr.io/anyproto/any-sync-filenode:v0.13.0@sha256:229f1fc369bf0fa639eb88b199a316ec9940d0d2726db439a6d68c411e1dcc33
+          ports:
+            - {name: file-tcp, containerPort: 1005, hostPort: 1005, protocol: TCP}
+            - {name: file-quic, containerPort: 1015, hostPort: 1015, protocol: UDP}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_BIND_SERVICE"]
+          volumeMounts:
+            - {name: config, mountPath: /etc/any-sync-filenode, readOnly: true}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 512Mi}
+        - name: node-1
+          image: ghcr.io/anyproto/any-sync-node:v0.13.1@sha256:91ca6c1998bed3e4fb72b905dc56df3379a3ac2567e4880947497082f3484db4
+          ports:
+            - {name: n1-tcp, containerPort: 1001, hostPort: 1001, protocol: TCP}
+            - {name: n1-quic, containerPort: 1011, hostPort: 1011, protocol: UDP}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_BIND_SERVICE"]
+          volumeMounts:
+            - {name: config, mountPath: /etc/any-sync-node-1, readOnly: true}
+            - {name: state, mountPath: /storage, subPath: storage/any-sync-node-1}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 512Mi}
+        - name: node-2
+          image: ghcr.io/anyproto/any-sync-node:v0.13.1@sha256:91ca6c1998bed3e4fb72b905dc56df3379a3ac2567e4880947497082f3484db4
+          ports:
+            - {name: n2-tcp, containerPort: 1002, hostPort: 1002, protocol: TCP}
+            - {name: n2-quic, containerPort: 1012, hostPort: 1012, protocol: UDP}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_BIND_SERVICE"]
+          volumeMounts:
+            - {name: config, mountPath: /etc/any-sync-node-2, readOnly: true}
+            - {name: state, mountPath: /storage, subPath: storage/any-sync-node-2}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 512Mi}
+        - name: node-3
+          image: ghcr.io/anyproto/any-sync-node:v0.13.1@sha256:91ca6c1998bed3e4fb72b905dc56df3379a3ac2567e4880947497082f3484db4
+          ports:
+            - {name: n3-tcp, containerPort: 1003, hostPort: 1003, protocol: TCP}
+            - {name: n3-quic, containerPort: 1013, hostPort: 1013, protocol: UDP}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              add: ["NET_BIND_SERVICE"]
+          volumeMounts:
+            - {name: config, mountPath: /etc/any-sync-node-3, readOnly: true}
+            - {name: state, mountPath: /storage, subPath: storage/any-sync-node-3}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {memory: 512Mi}
+      volumes:
+        # Existing compose state, in place (no copy, rollback uses the same directories).
+        - name: state
+          hostPath: {path: /var/lib/anytype, type: Directory}
+        # Generated configs hold account keys: Secret, built from the live files.
+        - name: config
+          secret:
+            secretName: anytype-config
