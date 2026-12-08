@@ -30,7 +30,7 @@ spec:
           hostnames: [mongo-1, redis, coordinator, consensusnode, filenode, any-sync-node-1, any-sync-node-2, any-sync-node-3]
       initContainers:
         - name: mongo
-          image: mongo:7.0.28@sha256:4510cf3d7050003e958745adb25d2deb3fb907430716162d9cc1a92eda2a6047
+          image: mongo:7.0.48@sha256:41e8195b2791692695e1dc9bd21cd51d0a3af05fff8ace9304a5c1acf94f1ae1
           restartPolicy: Always
           args: [--replSet, rs0, --port, "27001", --bind_ip, 127.0.0.1]
           securityContext:
@@ -52,7 +52,7 @@ spec:
             periodSeconds: 2
             failureThreshold: 60
         - name: redis
-          image: redis/redis-stack-server:7.2.0-v6@sha256:92f0d6f0d2eb2582511f907f5bffbbedf10970e2427f4433ae2d3bec7e409c8b
+          image: redis/redis-stack-server:7.2.0-v20@sha256:510eff3742421043ace349f53ff071618520ea1f13d4d7826a65986784b8c36f
           restartPolicy: Always
           # Holds the filenode index: AOF on, RedisBloom module comes with the stack image.
           args: [redis-stack-server, --port, "6381", --bind, 127.0.0.1, --appendonly, "yes", --dir, /data, --maxmemory, 256mb]
@@ -72,7 +72,7 @@ spec:
             periodSeconds: 1
             failureThreshold: 30
         - name: coordinator
-          image: ghcr.io/anyproto/any-sync-coordinator:v0.13.0@sha256:488c96b9c57935919ae33bc500c8497df5576f7b9d16e3905bfa6c6608433cc6
+          image: ghcr.io/anyproto/any-sync-coordinator:v0.13.2@sha256:4e3b9ebba76d50ab41644c9118d1f066f44dbec63ebe807e8c2e6b9f263c1f07
           restartPolicy: Always
           ports:
             - {name: coord-tcp, containerPort: 1004, hostPort: 1004, protocol: TCP}
@@ -90,7 +90,7 @@ spec:
             limits: {memory: 512Mi}
       containers:
         - name: consensusnode
-          image: ghcr.io/anyproto/any-sync-consensusnode:v0.13.0@sha256:39e747c6c14ffe4eb94e1c96fbf9ffbe9aacf2289a6e02cc1fc78d7673b28f09
+          image: ghcr.io/anyproto/any-sync-consensusnode:v0.13.3@sha256:5960d7fee2604e40354aaaff38cf0363fb2c51f452ecb66445aff19f898ca7c8
           ports:
             - {name: cons-tcp, containerPort: 1006, hostPort: 1006, protocol: TCP}
             - {name: cons-quic, containerPort: 1016, hostPort: 1016, protocol: UDP}
@@ -106,7 +106,7 @@ spec:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 512Mi}
         - name: filenode
-          image: ghcr.io/anyproto/any-sync-filenode:v0.13.0@sha256:229f1fc369bf0fa639eb88b199a316ec9940d0d2726db439a6d68c411e1dcc33
+          image: ghcr.io/anyproto/any-sync-filenode:v0.13.2@sha256:c9717319929c33b23c710dd3b3486227dd5049b9a18a3652b20b74140eb1e4de
           ports:
             - {name: file-tcp, containerPort: 1005, hostPort: 1005, protocol: TCP}
             - {name: file-quic, containerPort: 1015, hostPort: 1015, protocol: UDP}
@@ -122,7 +122,7 @@ spec:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 512Mi}
         - name: node-1
-          image: ghcr.io/anyproto/any-sync-node:v0.13.1@sha256:91ca6c1998bed3e4fb72b905dc56df3379a3ac2567e4880947497082f3484db4
+          image: ghcr.io/anyproto/any-sync-node:v0.13.5@sha256:a68b4260a6453bf685a827076a7b292f9d8e58f8026c1e7143efb515097697b3
           ports:
             - {name: n1-tcp, containerPort: 1001, hostPort: 1001, protocol: TCP}
             - {name: n1-quic, containerPort: 1011, hostPort: 1011, protocol: UDP}
@@ -139,7 +139,7 @@ spec:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 512Mi}
         - name: node-2
-          image: ghcr.io/anyproto/any-sync-node:v0.13.1@sha256:91ca6c1998bed3e4fb72b905dc56df3379a3ac2567e4880947497082f3484db4
+          image: ghcr.io/anyproto/any-sync-node:v0.13.5@sha256:a68b4260a6453bf685a827076a7b292f9d8e58f8026c1e7143efb515097697b3
           ports:
             - {name: n2-tcp, containerPort: 1002, hostPort: 1002, protocol: TCP}
             - {name: n2-quic, containerPort: 1012, hostPort: 1012, protocol: UDP}
@@ -156,7 +156,7 @@ spec:
             requests: {cpu: 20m, memory: 64Mi}
             limits: {memory: 512Mi}
         - name: node-3
-          image: ghcr.io/anyproto/any-sync-node:v0.13.1@sha256:91ca6c1998bed3e4fb72b905dc56df3379a3ac2567e4880947497082f3484db4
+          image: ghcr.io/anyproto/any-sync-node:v0.13.5@sha256:a68b4260a6453bf685a827076a7b292f9d8e58f8026c1e7143efb515097697b3
           ports:
             - {name: n3-tcp, containerPort: 1003, hostPort: 1003, protocol: TCP}
             - {name: n3-quic, containerPort: 1013, hostPort: 1013, protocol: UDP}
