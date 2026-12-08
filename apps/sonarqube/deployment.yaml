@@ -32,7 +32,7 @@ spec:
           # (the tag was re-pushed since, the digest is what counts). The floating
           # "community" tag is now 26.12: a major upgrade, do not follow it blindly,
           # a rollback to Swarm is not possible after the DB schema migrates.
-          image: sonarqube:26.7.0.124771-community@sha256:160bd2f6a3485bd09b655ef22dd63c02bd1fa7ba82aa5d9973fd010b8bcca0b3
+          image: sonarqube:26.12.0.136340-community@sha256:94ee8e7807f7eabc591eb00000a71d6d4e13327e631a3af0cd9b8abe2d3d6be6
           ports:
             - name: http
               containerPort: 9000
