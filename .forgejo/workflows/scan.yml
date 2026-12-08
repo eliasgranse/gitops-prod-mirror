@@ -57,8 +57,15 @@ jobs:
                 continue ;;
             esac
             echo "::group::$img"
-            docker run --rm "$TRIVY_IMAGE" image --skip-version-check --severity HIGH,CRITICAL \
-              --ignore-unfixed --exit-code 1 "$img" || rc=1
+            # Same docker cp pattern as above: DinD cannot see this job's files, and
+            # the ignore file carries the reviewed, expiring CVE exceptions.
+            name="trivy-image-$GITHUB_RUN_ID"
+            docker rm -f "$name" >/dev/null 2>&1 || true
+            docker create --name "$name" "$TRIVY_IMAGE" image --skip-version-check --severity HIGH,CRITICAL \
+              --ignorefile /trivyignore.yaml --ignore-unfixed --exit-code 1 "$img" >/dev/null
+            docker cp .trivyignore.yaml "$name":/trivyignore.yaml
+            docker start -a "$name" || rc=1
+            docker rm -f "$name" >/dev/null 2>&1 || true
             echo "::endgroup::"
           done
           exit $rc

@@ -38,3 +38,175 @@ misconfigurations:
       only, one mTLS path to Forgejo), ephemeral-storage limits. The init container is
       read-only. Reviewed 2026-12-07, re-check by 2027-06-07.
     expired_at: 2027-06-07
+
+vulnerabilities:
+  - id: CVE-2025-61726
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2025-61729
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2025-68121
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2025-68973
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-109518
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-111943
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-25679
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-27145
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-32280
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-32281
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-32283
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-33811
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-33814
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-33818
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-39820
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-39821
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-39822
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-39836
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-42499
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-42504
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-45447
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-56853
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-56858
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-56859
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-56860
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-56862
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-59869
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-78661
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-78667
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-78669
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-84375
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-84782
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: CVE-2026-97031
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
+  - id: GHSA-5p4m-2wfm-xmqj
+    statement: >-
+      Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
+      Reviewed 2026-12-08, re-check by 2027-01-07.
+    expired_at: 2027-01-07
