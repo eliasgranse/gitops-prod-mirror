@@ -1,4 +1,6 @@
 # Caps for the namespace so a runaway or looping agent cannot starve the node.
+# The host has 32 GB RAM shared with Postgres, RustFS, ZFS (ARC), the CI runner
+# and other apps, so keep this small: at most 3 agents, 2Gi each at worst.
 apiVersion: v1
 kind: ResourceQuota
 metadata:
@@ -6,13 +8,13 @@ metadata:
   namespace: agents
 spec:
   hard:
-    pods: "6"
-    requests.cpu: "4"
-    requests.memory: 8Gi
-    limits.cpu: "8"
-    limits.memory: 16Gi
-    requests.ephemeral-storage: 20Gi
-    limits.ephemeral-storage: 40Gi
+    pods: "3"
+    requests.cpu: "1500m"
+    requests.memory: 1536Mi
+    limits.cpu: "4"
+    limits.memory: 6Gi
+    requests.ephemeral-storage: 3Gi
+    limits.ephemeral-storage: 12Gi
 ---
 # Defaults for pods that do not set their own (a quota requires limits).
 apiVersion: v1
