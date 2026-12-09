@@ -414,3 +414,10 @@ vulnerabilities:
       npm-bundled tar 7.5.22 in node:22.23.5-bookworm (claude-code agent; newest 22.x). Fix is tar 8.0.0,
       only upstream can ship it. Appeared in the Trivy DB 2026-12-08. Re-check by 2027-01-07.
     expired_at: 2027-01-07
+  - id: CVE-2026-136270
+    statement: >-
+      glibc OUTPUT_CHARSET handling in stalwartlabs/stalwart v1.2.4 (Debian 13, fixed in
+      2.41-12+deb13u6, not yet in the image). Needs attacker control of the process
+      environment, which the pod does not give. Appeared in the Trivy DB 2026-12-09.
+      Re-check by 2026-12-23 and drop once the stalwart image is rebuilt.
+    expired_at: 2026-12-23
