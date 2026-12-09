@@ -1,0 +1,33 @@
+# Caps for the namespace so a runaway or looping agent cannot starve the node.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: agents
+  namespace: agents
+spec:
+  hard:
+    pods: "6"
+    requests.cpu: "4"
+    requests.memory: 8Gi
+    limits.cpu: "8"
+    limits.memory: 16Gi
+    requests.ephemeral-storage: 20Gi
+    limits.ephemeral-storage: 40Gi
+---
+# Defaults for pods that do not set their own (a quota requires limits).
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: agents
+  namespace: agents
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 250m
+        memory: 512Mi
+        ephemeral-storage: 1Gi
+      default:
+        cpu: "1"
+        memory: 2Gi
+        ephemeral-storage: 4Gi

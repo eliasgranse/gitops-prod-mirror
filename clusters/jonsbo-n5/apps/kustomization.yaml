@@ -6,3 +6,4 @@ resources:
   - stalwart.yaml
   - sonarqube.yaml
   - claude-code.yaml
+  - agents.yaml
