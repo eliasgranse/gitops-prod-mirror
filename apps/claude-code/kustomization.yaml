@@ -8,14 +8,11 @@ resources:
   - networkpolicy.yaml
   - forgejo-token.sops.yaml
   - forgejo-mtls.sops.yaml
+  - forgejo-pull.sops.yaml
   - deployment.yaml
-# Generated ConfigMaps get a content hash in their name, so a changed lockfile
-# (a claude version bump) or entrypoint rolls the pod by itself.
+# Generated ConfigMaps get a content hash in their name, so a changed entrypoint
+# rolls the pod by itself. (A claude version bump now comes with a new image digest.)
 configMapGenerator:
-  - name: claude-code-install
-    files:
-      - files/package.json
-      - files/package-lock.json
   - name: claude-code-config
     files:
       - files/entrypoint.sh
