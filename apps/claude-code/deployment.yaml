@@ -23,6 +23,9 @@ spec:
       # No Kubernetes API access for this pod. (No RBAC exists for it either.)
       automountServiceAccountToken: false
       enableServiceLinks: false
+      # Read-only registry token (SOPS) so the node can pull the private image.
+      imagePullSecrets:
+        - name: forgejo-pull
       # Stable hostname: Remote Control names its environment after the host, and the
       # pod name changes on every rollout.
       hostname: claude-code
@@ -40,60 +43,12 @@ spec:
         fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
-      initContainers:
-        # Installs the pinned claude CLI from files/package.json + package-lock.json
-        # (exact version, sha512 integrity of every tarball) into an emptyDir with
-        # `npm ci`, fresh on every pod start. Needs egress to registry.npmjs.org:443.
-        # Also creates ~/workspace on the volume with the right owner.
-        - name: install-claude
-          image: node:22.23.5-bookworm@sha256:452a97b71465cc1dfb61eddf8e5f3b6f156bab7de21f37d25d8a61eaccc24844
-          command:
-            - /bin/sh
-            - -ec
-            - |
-              mkdir -p /home/node/workspace
-              cp /install/package.json /install/package-lock.json /opt/claude/
-              cd /opt/claude
-              npm ci --no-audit --no-fund
-              ./node_modules/.bin/claude --version
-          env:
-            - name: HOME
-              value: /tmp
-            - name: npm_config_cache
-              value: /tmp/npm-cache
-            - name: npm_config_update_notifier
-              value: "false"
-            - name: DISABLE_AUTOUPDATER
-              value: "1"
-          securityContext:
-            allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: true
-            capabilities:
-              drop: ["ALL"]
-          volumeMounts:
-            - name: home
-              mountPath: /home/node
-            - name: opt-claude
-              mountPath: /opt/claude
-            - name: tmp
-              mountPath: /tmp
-            - name: install
-              mountPath: /install
-              readOnly: true
-          resources:
-            requests:
-              cpu: 100m
-              memory: 256Mi
-              ephemeral-storage: 512Mi
-            limits:
-              memory: 1Gi
-              ephemeral-storage: 2Gi
       containers:
         - name: claude
-          # Official Node image (has git, curl, ssh client, CA certs): only the pinned
-          # claude binary from the init container is added on top. Update the tag and
-          # digest together (Renovate does).
-          image: node:22.23.5-bookworm@sha256:452a97b71465cc1dfb61eddf8e5f3b6f156bab7de21f37d25d8a61eaccc24844
+          # Built and scanned in Homelab/claude-code-image: Node, git, curl, kubectl,
+          # trivy and the pinned claude CLI (in /opt/claude) are all baked in. Update the
+          # tag and digest together.
+          image: forgejo.internal.navra.se/homelab/claude-code-image:942a133b96a718c85295f889a665ff62c488a19a@sha256:7751fb2985e9ece344ddbee5b93dc7cf12a5945a02f4f82dcba277b19340af00
           command: ["/bin/sh", "/config/entrypoint.sh"]
           # Must be the directory the workspace trust dialog was accepted in during the
           # one-time login (home itself is deliberately never trusted by Claude Code).
@@ -103,7 +58,7 @@ spec:
               value: /home/node
             - name: PATH
               value: /opt/claude/node_modules/.bin:/home/node/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
-            # The version is pinned by package-lock.json; no self-update (the install
+            # The version is pinned in the image; no self-update (the install
             # directory is not writable for the agent anyway).
             - name: DISABLE_AUTOUPDATER
               value: "1"
@@ -133,9 +88,6 @@ spec:
           volumeMounts:
             - name: home
               mountPath: /home/node
-            - name: opt-claude
-              mountPath: /opt/claude
-              readOnly: true
             - name: tmp
               mountPath: /tmp
             - name: config
@@ -160,15 +112,9 @@ spec:
         - name: home
           persistentVolumeClaim:
             claimName: claude-code-home
-        - name: opt-claude
-          emptyDir:
-            sizeLimit: 1Gi
         - name: tmp
           emptyDir:
             sizeLimit: 2Gi
-        - name: install
-          configMap:
-            name: claude-code-install
         - name: config
           configMap:
             name: claude-code-config
