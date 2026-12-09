@@ -48,7 +48,7 @@ spec:
           # Built and scanned in Homelab/claude-code-image: Node, git, curl, kubectl,
           # trivy and the pinned claude CLI (in /opt/claude) are all baked in. Update the
           # tag and digest together.
-          image: forgejo.internal.navra.se/homelab/claude-code-image:942a133b96a718c85295f889a665ff62c488a19a@sha256:7751fb2985e9ece344ddbee5b93dc7cf12a5945a02f4f82dcba277b19340af00
+          image: forgejo.internal.navra.se/homelab/claude-code-image:4f81884cb60db1b7bc85f3f519c585136d486ac1@sha256:ad3b332b7f9c693a7e8bdd30f31f1b9fe3e3f01b38b990b713a5d91c66dc5838
           command: ["/bin/sh", "/config/entrypoint.sh"]
           # Must be the directory the workspace trust dialog was accepted in during the
           # one-time login (home itself is deliberately never trusted by Claude Code).
