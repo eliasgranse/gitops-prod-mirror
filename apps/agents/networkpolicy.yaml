@@ -1,0 +1,63 @@
+# Enforced by k3s' embedded kube-router controller (same as apps/claude-code).
+# Applies to EVERY pod in this namespace, so a controller or agent added later
+# starts locked down and needs its own explicit allow rule.
+#
+# 1. Ingress: nothing may connect to an agent pod.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: agents
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+---
+# 2. Egress: DNS, the public internet on 443/80 only, and ONE path to Forgejo.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: agents-egress
+  namespace: agents
+spec:
+  podSelector: {}
+  policyTypes: ["Egress"]
+  egress:
+    # Cluster DNS only. No other pod, no Service, no API server.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Internet on 443/80, minus private, cluster-internal and link-local ranges
+    # (pod/service CIDRs 10.42/10.43, the LAN, Docker bridges, Tailscale, cloud
+    # metadata).
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              - 10.0.0.0/8
+              - 172.16.0.0/12
+              - 192.168.0.0/16
+              - 100.64.0.0/10
+              - 169.254.0.0/16
+      ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 80
+    # Forgejo: the host's Caddy mTLS listener on the node IP, nothing else on
+    # the host. Keep in sync with apps/claude-code/networkpolicy.yaml (the node
+    # IP comes from a DHCP lease; agent pods also need the same hostAliases).
+    - to:
+        - ipBlock:
+            cidr: 192.168.5.17/32
+      ports:
+        - protocol: TCP
+          port: 8444
