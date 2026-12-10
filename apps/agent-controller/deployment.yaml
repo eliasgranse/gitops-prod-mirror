@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-controller
+  namespace: agent-controller
+  labels:
+    app: agent-controller
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: agent-controller
+  template:
+    metadata:
+      labels:
+        app: agent-controller
+    spec:
+      serviceAccountName: agent-controller
+      imagePullSecrets:
+        - name: forgejo-pull
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: controller
+          # TODO: pin by digest (tag@sha256:...) once chosen.
+          image: forgejo.internal.navra.se/homelab/agent-controller:aaefc8b14e56213673d24f4c0deaddf1f4ba0808
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            # Starts in dry-run: logs what it would do. Set to "false" to start agents.
+            - name: DRY_RUN
+              value: "true"
+            - name: ALLOWED_USERS
+              value: "REPLACE_ME"
+            - name: ALLOWED_REPOS
+              value: "Homelab/server-mgmt,Homelab/gitops-prod,Homelab/claude-code-image,Homelab/knowledge-base,Homelab/agent-controller,Grynig/Hinode"
+            - name: AGENTS_NAMESPACE
+              value: agents
+            # TODO: pin by digest.
+            - name: AGENT_IMAGE
+              value: forgejo.internal.navra.se/homelab/claude-code-image:b144a13319652e016b6034fba989077077e9430a
+            - name: FORGEJO_NODE_IP
+              value: "192.168.5.17"
+            - name: WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: agent-controller-webhook
+                  key: secret
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-controller
+  namespace: agent-controller
+spec:
+  selector:
+    app: agent-controller
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
