@@ -34,7 +34,7 @@ spec:
       # Stalwart container starts, and keeps running next to it.
       initContainers:
         - name: redis
-          image: redis:7.4.9-alpine@sha256:6ab0b6e7381779332f97b8ca76193e45b0756f38d4c0dcda72dbb3c32061ab99
+          image: redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
           restartPolicy: Always
           args:
             - redis-server
