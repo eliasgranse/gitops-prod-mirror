@@ -28,7 +28,7 @@ jobs:
     if: github.actor != 'renovate-bot'
     runs-on: docker
     container:
-      image: ghcr.io/renovatebot/renovate:45.22.0@sha256:d78c15c5bb40777b5d9dd384e2aa41e9dc96ed75a713d06fb850df227d7bd473
+      image: ghcr.io/renovatebot/renovate:45.44.5@sha256:cd8c4b60e1fd612ad9d571919d31b55c8c628c1535fb3bd3801a8a105cf25d51
     steps:
       - name: Run Renovate
         env:
