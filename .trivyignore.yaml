@@ -40,6 +40,13 @@ misconfigurations:
     expired_at: 2027-06-07
 
 vulnerabilities:
+  - id: CVE-2026-150246
+    statement: >-
+      shadow-utils (login / login.defs) local privilege escalation in sonarqube 26.12.0
+      (newest digest 823d10b still ships it) and stalwart v1.2.4 (gone with v1.3.1, PR 27).
+      Needs a local login flow; neither container runs login/su. Proposed by Claude, needs
+      Elias's review. Drop once the sonarqube image is rebuilt; re-check by 2027-01-07.
+    expired_at: 2027-01-07
   - id: CVE-2026-97044
     statement: >-
       golang.org/x/net v0.63.0 (fixed in 0.64.0) in the flux-operator v0.65.0 binary, the newest
