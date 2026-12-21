@@ -40,6 +40,13 @@ misconfigurations:
     expired_at: 2027-06-07
 
 vulnerabilities:
+  - id: CVE-2026-97044
+    statement: >-
+      golang.org/x/net v0.63.0 (fixed in 0.64.0) in the flux-operator v0.65.0 binary, the newest
+      release on 2026-12-21; only upstream can rebuild it. Denial of service via long DNS labels,
+      no data exposure. Proposed by Claude, needs Elias's review. Drop on the next flux-operator
+      upgrade; re-check by 2027-01-21.
+    expired_at: 2027-01-21
   - id: CVE-2025-61726
     statement: >-
       Fixable CVE with no newer release yet in the Anytype images (mongo, redis-stack, any-sync).
