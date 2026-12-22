@@ -8,7 +8,7 @@ metadata:
   name: museum
   namespace: ente
 spec:
-  replicas: 0
+  replicas: 1
   strategy:
     type: Recreate
   selector:
