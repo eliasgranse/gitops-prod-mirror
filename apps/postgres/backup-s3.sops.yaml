@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: cnpg-backup-s3
+    namespace: postgres
+stringData:
+    ACCESS_KEY_ID: ENC[AES256_GCM,data:A5KxS8ZLyfiPEDF3oNKs30c52XI=,iv:nEkMAxCOdMOb8yqyk/5Kol1oiikdUH2GFoUoARSJrdQ=,tag:coAYq0vHbo73rY5SBHH2ww==,type:str]
+    ACCESS_SECRET_KEY: ENC[AES256_GCM,data:38417NIY9aK7yVkRo/9VBBdoDgWsEgH9Y905lgfYyn14Bspqm/u7BQ==,iv:LH3WeZbEY2Q4C0i5zp0lJGH2PhSZvWrZcr3augsOG84=,tag:qk7E9xJy4TQmq9mXoPojcg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBLU3lPSnkvMkdMN2RWcThC
+            M0dIbFlyMFVYZk5HR0V2dVhwNWhvMUVBOERNCjJDQTRWY1lHSUlMV0gzRGw4b25V
+            SHFpeGRETU5QS1JaNlBhVWF1OWZyL00KLS0tIDRDVlZpV0JzSUtNU05DcGJsZmNo
+            TVdZeWkxM01xaW1YNmt1V0ZNNnh0RFEKlB3HsQor5lurEsAeCBnCH+TBU6Pvk9yj
+            +rk4RrODeN5ZWDVTzh/PJaRt3pLhDErb4GfkGTmCUn+NFnYzkDxfAg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-22T19:57:16Z"
+    mac: ENC[AES256_GCM,data:uAuqUYEpjyb3tdB2GKUMb3glcgGTP8vDNq20oDYyNB4bxKVzeTitbr1ze6xMsopp6rnfbMlmjafmWdUb2k185L9puDrCzA9XtOaYU7ZvvpObSphO6IunGyyTy1I7fJocfXPR767Xx8jr1JpRlxp9Us9PNCp60sjSyiv7dxmLov4=,iv:8qvPLBHBvk9OTtDyD2Highwk6/jCa+tpvkqFf3qI5xs=,tag:3pXrE5Sgslx1wH3WRriE6A==,type:str]
+    version: 3.13.3
