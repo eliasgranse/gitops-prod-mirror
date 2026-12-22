@@ -435,3 +435,534 @@ vulnerabilities:
       environment, which the pod does not give. Appeared in the Trivy DB 2026-12-09.
       Re-check by 2026-12-23 and drop once the stalwart image is rebuilt.
     expired_at: 2026-12-23
+
+  # Ente: 80 fixable HIGH/CRITICAL CVEs (2 CRITICAL: CVE-2026-111497, CVE-2026-13221)
+  # in the two images that compose already runs. The move keeps the exact digests
+  # (server-mgmt docs/ente-k3s-migration.md), so these are accepted only until the
+  # upgrade after the move. Not analysed one by one. Each entry is limited to the
+  # listed package versions. Proposed by Claude 2026-12-22, needs Elias's review.
+  - id: CVE-2026-107494
+    purls:
+      - "pkg:apk/alpine/libcrypto3@3.5.7-r0"
+      - "pkg:apk/alpine/libssl3@3.5.7-r0"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-124709
+    purls:
+      - "pkg:apk/alpine/libcrypto3@3.5.7-r0"
+      - "pkg:apk/alpine/libssl3@3.5.7-r0"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-124747
+    purls:
+      - "pkg:apk/alpine/busybox-binsh@1.37.0-r20"
+      - "pkg:apk/alpine/busybox@1.37.0-r20"
+      - "pkg:apk/alpine/ssl_client@1.37.0-r20"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-14456
+    purls:
+      - "pkg:apk/alpine/libcrypto3@3.5.7-r0"
+      - "pkg:apk/alpine/libssl3@3.5.7-r0"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-38754
+    purls:
+      - "pkg:apk/alpine/busybox-binsh@1.37.0-r20"
+      - "pkg:apk/alpine/busybox@1.37.0-r20"
+      - "pkg:apk/alpine/ssl_client@1.37.0-r20"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-46600
+    purls:
+      - "pkg:golang/stdlib@v1.26.4"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-56851
+    purls:
+      - "pkg:golang/golang.org/x/text@v0.38.0"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-56852
+    purls:
+      - "pkg:golang/golang.org/x/text@v0.38.0"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-56854
+    purls:
+      - "pkg:golang/golang.org/x/crypto@v0.53.0"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-84304
+    purls:
+      - "pkg:golang/google.golang.org/grpc@v1.81.1"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-84445
+    purls:
+      - "pkg:golang/google.golang.org/grpc@v1.81.1"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-97048
+    purls:
+      - "pkg:golang/stdlib@v1.26.4"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-97049
+    purls:
+      - "pkg:golang/stdlib@v1.26.4"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-97053
+    purls:
+      - "pkg:golang/stdlib@v1.26.4"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: GHSA-hrxh-6v49-42gf
+    purls:
+      - "pkg:golang/google.golang.org/grpc@v1.81.1"
+    statement: ente/server pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2025-59375
+    purls:
+      - "pkg:deb/debian/libexpat1@2.7.1-2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2025-68431
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-103111
+    purls:
+      - "pkg:deb/debian/libpcre2-8-0@10.46-1~deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-107364
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-107494
+    purls:
+      - "pkg:deb/debian/libssl3t64@3.5.6-1~deb13u2"
+      - "pkg:deb/debian/openssl-provider-legacy@3.5.6-1~deb13u2"
+      - "pkg:deb/debian/openssl@3.5.6-1~deb13u2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-111497
+    purls:
+      - "pkg:deb/debian/libbrotli1@1.1.0-2+b7"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-112315
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-112316
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-112317
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-112318
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-112319
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-112320
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-112321
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-112322
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-112323
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-11822
+    purls:
+      - "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-11824
+    purls:
+      - "pkg:deb/debian/libsqlite3-0@3.46.1-7+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-118380
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-119079
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-120208
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-124709
+    purls:
+      - "pkg:deb/debian/libssl3t64@3.5.6-1~deb13u2"
+      - "pkg:deb/debian/openssl-provider-legacy@3.5.6-1~deb13u2"
+      - "pkg:deb/debian/openssl@3.5.6-1~deb13u2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-12912
+    purls:
+      - "pkg:deb/debian/libtiff6@4.7.0-3+deb13u2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-13221
+    purls:
+      - "pkg:deb/debian/perl-base@5.40.1-6"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-14456
+    purls:
+      - "pkg:deb/debian/libssl3t64@3.5.6-1~deb13u2"
+      - "pkg:deb/debian/openssl-provider-legacy@3.5.6-1~deb13u2"
+      - "pkg:deb/debian/openssl@3.5.6-1~deb13u2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-25210
+    purls:
+      - "pkg:deb/debian/libexpat1@2.7.1-2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-32740
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-32741
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-32882
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-33164
+    purls:
+      - "pkg:deb/debian/libde265-0@1.0.15-1+b3"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-41992
+    purls:
+      - "pkg:deb/debian/gzip@1.13-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-42496
+    purls:
+      - "pkg:deb/debian/perl-base@5.40.1-6"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-42497
+    purls:
+      - "pkg:deb/debian/perl-base@5.40.1-6"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-45186
+    purls:
+      - "pkg:deb/debian/libexpat1@2.7.1-2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-47178
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-48962
+    purls:
+      - "pkg:deb/debian/perl-base@5.40.1-6"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-53612
+    purls:
+      - "pkg:deb/debian/bsdutils@2.41-5"
+      - "pkg:deb/debian/libblkid1@2.41-5"
+      - "pkg:deb/debian/liblastlog2-2@2.41-5"
+      - "pkg:deb/debian/libmount1@2.41-5"
+      - "pkg:deb/debian/libsmartcols1@2.41-5"
+      - "pkg:deb/debian/libuuid1@2.41-5"
+      - "pkg:deb/debian/login@4.16.0-2+really2.41-5"
+      - "pkg:deb/debian/mount@2.41-5"
+      - "pkg:deb/debian/util-linux@2.41-5"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-53613
+    purls:
+      - "pkg:deb/debian/bsdutils@2.41-5"
+      - "pkg:deb/debian/libblkid1@2.41-5"
+      - "pkg:deb/debian/liblastlog2-2@2.41-5"
+      - "pkg:deb/debian/libmount1@2.41-5"
+      - "pkg:deb/debian/libsmartcols1@2.41-5"
+      - "pkg:deb/debian/libuuid1@2.41-5"
+      - "pkg:deb/debian/login@4.16.0-2+really2.41-5"
+      - "pkg:deb/debian/mount@2.41-5"
+      - "pkg:deb/debian/util-linux@2.41-5"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-53614
+    purls:
+      - "pkg:deb/debian/bsdutils@2.41-5"
+      - "pkg:deb/debian/libblkid1@2.41-5"
+      - "pkg:deb/debian/liblastlog2-2@2.41-5"
+      - "pkg:deb/debian/libmount1@2.41-5"
+      - "pkg:deb/debian/libsmartcols1@2.41-5"
+      - "pkg:deb/debian/libuuid1@2.41-5"
+      - "pkg:deb/debian/login@4.16.0-2+really2.41-5"
+      - "pkg:deb/debian/mount@2.41-5"
+      - "pkg:deb/debian/util-linux@2.41-5"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-56208
+    purls:
+      - "pkg:deb/debian/libaom3@3.12.1-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-56209
+    purls:
+      - "pkg:deb/debian/libaom3@3.12.1-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-56210
+    purls:
+      - "pkg:deb/debian/libaom3@3.12.1-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-56211
+    purls:
+      - "pkg:deb/debian/libaom3@3.12.1-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-57432
+    purls:
+      - "pkg:deb/debian/perl-base@5.40.1-6"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-57433
+    purls:
+      - "pkg:deb/debian/perl-base@5.40.1-6"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-58050
+    purls:
+      - "pkg:deb/debian/libssh2-1t64@1.11.1-1+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-62289
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-62292
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-66046
+    purls:
+      - "pkg:deb/debian/libexpat1@2.7.1-2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-71199
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-71200
+    purls:
+      - "pkg:deb/debian/libgssapi-krb5-2@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libk5crypto3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5-3@1.21.3-5+deb13u1"
+      - "pkg:deb/debian/libkrb5support0@1.21.3-5+deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-76956
+    purls:
+      - "pkg:deb/debian/libexpat1@2.7.1-2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-76957
+    purls:
+      - "pkg:deb/debian/libexpat1@2.7.1-2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-77214
+    purls:
+      - "pkg:deb/debian/libexpat1@2.7.1-2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-8286
+    purls:
+      - "pkg:deb/debian/curl@8.14.1-2+deb13u4"
+      - "pkg:deb/debian/libcurl4t64@8.14.1-2+deb13u4"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-8376
+    purls:
+      - "pkg:deb/debian/perl-base@5.40.1-6"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-84384
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-84444
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-84446
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-84447
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-84450
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-84451
+    purls:
+      - "pkg:deb/debian/libheif-plugin-dav1d@1.19.8-1"
+      - "pkg:deb/debian/libheif-plugin-libde265@1.19.8-1"
+      - "pkg:deb/debian/libheif1@1.19.8-1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-86145
+    purls:
+      - "pkg:deb/debian/libpcre2-8-0@10.46-1~deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-89157
+    purls:
+      - "pkg:deb/debian/libpcre2-8-0@10.46-1~deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-89161
+    purls:
+      - "pkg:deb/debian/libpcre2-8-0@10.46-1~deb13u1"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-8927
+    purls:
+      - "pkg:deb/debian/curl@8.14.1-2+deb13u4"
+      - "pkg:deb/debian/libcurl4t64@8.14.1-2+deb13u4"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-92392
+    purls:
+      - "pkg:deb/debian/curl@8.14.1-2+deb13u4"
+      - "pkg:deb/debian/libcurl4t64@8.14.1-2+deb13u4"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-93990
+    purls:
+      - "pkg:deb/debian/libexpat1@2.7.1-2"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
+  - id: CVE-2026-9672
+    purls:
+      - "pkg:deb/debian/libgd3@2.3.3-13"
+    statement: ente/web pinned during the k3s move, see comment above.
+    expired_at: 2027-01-22
