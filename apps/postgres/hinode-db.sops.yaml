@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: hinode-db
+    namespace: postgres
+    labels:
+        cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:iba1dGu8,iv:s6B/yAlfM4SLjnEsIC8fVHy4MDO0isRXy885AIT6qew=,tag:geel2xB7OzgsaKZhOc14EQ==,type:str]
+    password: ENC[AES256_GCM,data:BoeUIvB7S85giO1L4tmw2EMk9rp52gibbgi/X7REvV6VF/i6GsVGfgckRcqrFHKB,iv:5A7IpvUL/AhsJOuEoHZfMGQJj7W+IAQo000iM0NUdvY=,tag:gyEnYNxb3OLcmxK18YYA7A==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBxWUJ3UmFXdkMvdnRHV2d6
+            dlJzWEVHTlRwbUpicjhQd2lxdkZYVXFHREhRCkRmUDl0aThPcWp2dS84ZE0zYWwv
+            M0RHSVYyTFlIcGRIanRhNTIvb0JiSVEKLS0tIFhhTmpwMFU0ZGptRThRcXJ6SlhG
+            cVJDZUhpN2pKcnRzMXlCL3laVkd3QmcKSZ46wKuc8qwetlQPct2ki7DN3FIB0Pb0
+            UL4HQHhE3FHBQKE6g6ynDKY67kAl7S1wKGQAS5V9byI9bJoHRyUxzQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-22T21:29:47Z"
+    mac: ENC[AES256_GCM,data:F4yMXR++WX2+r0zHyokRiqn9Gmyws1wuDExE7W6z5foDDvKTVM+abBFAAa/bDP9AIwQDB1V1dBXTCRo9LdzfT1xymmjvd0PduoKv0qx21Uuq1nvsmpKdAvSt7eu7dXoPwiV4jsfflyFmPZoAR8718VrCNLgH5pSLrOk/QZptnP4=,iv:L9ePrTyJvQLcn2Un11F0oOzFqZQ+kZxJyqXM53zTyQk=,tag:WxTDpbKjsMTuCa17EqLaOg==,type:str]
+    version: 3.13.3
