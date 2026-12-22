@@ -40,28 +40,66 @@ Step 3 tests this. Do not run `--tags firewall`, because it resets the whole fir
 
 PR 29 creates everything in the cluster but starts no pods.
 
-**Laptop**, in `gitops-prod`:
+**Laptop**, in `gitops-prod`. The secret is created by hand: you paste `museum.yaml` into an editor
+that `sops` opens, and `sops` encrypts it when you save.
 
 ```sh
 # Fetches the PR branch and switches to it
-git fetch && git switch claude/ente-k3s-manifests
+git fetch && git switch claude/ente-k3s-manifests && git pull
 ```
 
 ```sh
-# Encrypts museum.yaml into a SOPS secret, the plaintext is not saved (replace <server> with your ssh name)
-ssh <server> cat /home/eliasgranse/my-ente/museum.yaml | python3 scripts/ente-secret.py
+# Copies museum.yaml to the clipboard, indented four spaces (replace <server> with your ssh name)
+ssh <server> cat /home/eliasgranse/my-ente/museum.yaml | sed 's/^/    /' | pbcopy
 ```
 
 ```sh
-# Shows what the script changed
+# Opens a new file in nano; it is encrypted when you save and quit
+EDITOR=nano sops apps/ente/museum-config.sops.yaml
+```
+
+Delete all the example text, type this, and paste the clipboard on the line after `museum.yaml: |`:
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: museum-config
+  namespace: ente
+stringData:
+  museum.yaml: |
+```
+
+In the pasted text, find the `db:` section and change `host: host.docker.internal` to `host: host-postgres`.
+Change nothing else. Save with Ctrl+O and Enter, then quit with Ctrl+X.
+
+```sh
+# Empties the clipboard, which held the secrets
+pbcopy < /dev/null
+```
+
+```sh
+# Shows the saved file
+cat apps/ente/museum-config.sops.yaml
+```
+
+You should see `museum.yaml: ENC[...]` and no readable passwords or keys. If you see any, stop and do not commit.
+
+Now add one line in each of two files, under `resources:`:
+
+- `  - museum-config.sops.yaml` in `apps/ente/kustomization.yaml`
+- `  - ente.yaml` in `clusters/jonsbo-n5/apps/kustomization.yaml`
+
+```sh
+# Shows what you changed
 git status
 ```
 
-You should see a new file `museum-config.sops.yaml` and two changed `kustomization.yaml` files.
+You should see the new file `museum-config.sops.yaml` and two changed `kustomization.yaml` files.
 
 ```sh
 # Commits the changes
-git add -A && git commit -m "ente: add museum-config secret"
+git add apps clusters && git commit -m "ente: add museum-config secret"
 ```
 
 ```sh
