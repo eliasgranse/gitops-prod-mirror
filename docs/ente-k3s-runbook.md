@@ -262,8 +262,7 @@ sudo zfs snapshot hdd-pool/rustfs@pre-ente-k3s hdd-pool/backups@pre-ente-k3s
 
 ## Step 6: start the pods (PR B)
 
-PR B targets PR 29's branch. Now that PR 29 is merged, ask Claude to change its target to `main`, check
-that the diff is only the two `replicas` lines, and merge it. Flux starts the pods within a few minutes.
+Merge PR B (its target must be `main`). Flux starts the pods within a few minutes.
 
 **Server:**
 
@@ -298,6 +297,8 @@ these restrictions, so this is the most likely place for problems.
 # Switches to the PR C branch
 git fetch && git switch claude/ente-caddy-traefik
 ```
+
+If PR C is already merged, run `git switch main && git pull` instead. Without the pull, Ansible applies the old Caddyfile.
 
 ```sh
 # Shows the Caddyfile change without making it
@@ -387,14 +388,15 @@ Do not run `docker compose up` in `my-ente` in the meantime.
 
 ## How it went
 
-Written 2026-12-22 and not yet run. Fill in after each step, including anything that differed.
+Written and run on 2026-12-22.
 
 | Step | Date | Outcome and deviations |
 |---|---|---|
-| 1 Secret and PR 29 | | |
-| 2 pg_hba | | |
-| 3 Network and login | | |
-| 4 Version | | |
-| 5 Stop and backup | | |
-| 6 Pods | | |
-| 7 Caddy | | |
+| 1 Secret and PR 29 | 2026-12-22 | Secret added by hand, PR 29 merged. |
+| 2 pg_hba | 2026-12-22 | PR 58 merged, then applied from `main`. |
+| 3 Network and login | 2026-12-22 | Both OK, schema version 125. The first login attempt failed at the password prompt. |
+| 4 Version | 2026-12-22 | Both image digests matched. |
+| 5 Stop and backup | 2026-12-22 | Compose stopped and backup jobs run. Restore check and snapshots: not recorded. |
+| 6 Pods | 2026-12-22 | PR 31 merged, `/ping` through Traefik answered `pong`. |
+| 7 Caddy | 2026-12-22 | The first Ansible run did not change the server: Caddy still pointed at `localhost:8080` and returned 502. The likely cause was a local `main` that had not been pulled. PR 59 is merged; the fix was to pull and run again. |
+| Smoke test | 2026-12-22 | Web login, photos (also in a private window) and upload work. Shared album link not tested. Phone and deleting the test photo: not recorded. |
