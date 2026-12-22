@@ -25,13 +25,13 @@ Downtime starts at step 5 and is normally under an hour. Nothing before that aff
 - Do not change the Ente version during the move.
 - The vulnerability exceptions in PR 29 cover the two old images and expire on 2027-01-22. Upgrade Ente as a separate job after the move.
 
-## Step 0: ask for three PRs
+## Step 0: the three other PRs
 
-Tell Claude "open the PRs". Do not merge them until this runbook says so.
+They are already open. Do not merge them until this runbook says so.
 
-- **PR A** (server-mgmt): one `pg_hba.conf` line so pods can log in to `ente_db`.
-- **PR B** (gitops-prod): `replicas: 1` for museum and web. This is the start button.
-- **PR C** (server-mgmt): Caddy points Ente's eight hostnames at Traefik.
+- **PR A**, [server-mgmt #58](https://forgejo.internal.navra.se/Homelab/server-mgmt/pulls/58): one `pg_hba.conf` rule so pods can log in to `ente_db`. Step 2.
+- **PR B**, [gitops-prod #31](https://forgejo.internal.navra.se/Homelab/gitops-prod/pulls/31): `replicas: 1` for museum and web. This is the start button. Step 6.
+- **PR C**, [server-mgmt #59](https://forgejo.internal.navra.se/Homelab/server-mgmt/pulls/59): Caddy points Ente's eight hostnames at Traefik. Step 7.
 
 No firewall change should be needed: port 5432 is already open to pods and 443 is open to everyone.
 Step 3 tests this. Do not run `--tags firewall`, because it resets the whole firewall.
@@ -40,8 +40,10 @@ Step 3 tests this. Do not run `--tags firewall`, because it resets the whole fir
 
 PR 29 creates everything in the cluster but starts no pods.
 
-**Laptop**, in `gitops-prod`. The secret is created by hand: you paste `museum.yaml` into an editor
-that `sops` opens, and `sops` encrypts it when you save.
+The config is split in two. Everything that is not secret is already in `apps/ente/config/museum.yaml`.
+You only create the secrets file, `credentials.yaml`, by hand. museum merges the two.
+
+**Laptop**, in `gitops-prod`:
 
 ```sh
 # Fetches the PR branch and switches to it
@@ -49,45 +51,64 @@ git fetch && git switch claude/ente-k3s-manifests && git pull
 ```
 
 ```sh
-# Copies museum.yaml to the clipboard, indented four spaces (replace <server> with your ssh name)
-ssh <server> cat /home/eliasgranse/my-ente/museum.yaml | sed 's/^/    /' | pbcopy
+# Shows the current config, including secrets (replace <server> with your ssh name)
+ssh <server> cat /home/eliasgranse/my-ente/museum.yaml
 ```
+
+Compare the values that are not secret with `apps/ente/config/museum.yaml`. `db.host` is meant to differ.
+If anything else differs, stop.
 
 ```sh
 # Opens a new file in nano; it is encrypted when you save and quit
-EDITOR=nano sops apps/ente/museum-config.sops.yaml
+EDITOR=nano sops apps/ente/museum-credentials.sops.yaml
 ```
 
-Delete all the example text, type this, and paste the clipboard on the line after `museum.yaml: |`:
+Delete all the example text and paste this. Then copy each value from the output above, exactly as written there:
 
 ```yaml
 apiVersion: v1
 kind: Secret
 metadata:
-  name: museum-config
+  name: museum-credentials
   namespace: ente
 stringData:
-  museum.yaml: |
+  credentials.yaml: |
+    db:
+      password:
+    s3:
+      b2-eu-cen:
+        key:
+        secret:
+      wasabi-eu-central-2-v3:
+        key:
+        secret:
+      scw-eu-fr-v3:
+        key:
+        secret:
+    key:
+      encryption:
+      hash:
+    jwt:
+      secret:
+    internal:
+      hardcoded-ott:
+        emails:
+          -
 ```
 
-In the pasted text, find the `db:` section and change `host: host.docker.internal` to `host: host-postgres`.
-Change nothing else. Save with Ctrl+O and Enter, then quit with Ctrl+X.
-
-```sh
-# Empties the clipboard, which held the secrets
-pbcopy < /dev/null
-```
+Put a space after each `:` and `-` before the value. Copy every line of the `emails` list.
+Save with Ctrl+O and Enter, then quit with Ctrl+X.
 
 ```sh
 # Shows the saved file
-cat apps/ente/museum-config.sops.yaml
+cat apps/ente/museum-credentials.sops.yaml
 ```
 
-You should see `museum.yaml: ENC[...]` and no readable passwords or keys. If you see any, stop and do not commit.
+You should see `credentials.yaml: ENC[...]` and no readable passwords or keys. If you see any, stop and do not commit.
 
 Now add one line in each of two files, under `resources:`:
 
-- `  - museum-config.sops.yaml` in `apps/ente/kustomization.yaml`
+- `  - museum-credentials.sops.yaml` in `apps/ente/kustomization.yaml`
 - `  - ente.yaml` in `clusters/jonsbo-n5/apps/kustomization.yaml`
 
 ```sh
@@ -95,11 +116,11 @@ Now add one line in each of two files, under `resources:`:
 git status
 ```
 
-You should see the new file `museum-config.sops.yaml` and two changed `kustomization.yaml` files.
+You should see the new file `museum-credentials.sops.yaml` and two changed `kustomization.yaml` files.
 
 ```sh
 # Commits the changes
-git add apps clusters && git commit -m "ente: add museum-config secret"
+git add apps clusters && git commit -m "ente: add museum-credentials secret"
 ```
 
 ```sh
@@ -107,7 +128,7 @@ git add apps clusters && git commit -m "ente: add museum-config secret"
 git pull --rebase && git push
 ```
 
-Wait for the checks to pass and merge PR 29. Flux reads a GitHub mirror, so it can take a few minutes.
+Wait for the checks to pass and merge PR 29 (with a merge commit, not squash or rebase, so PR B still applies cleanly). Flux reads a GitHub mirror, so it can take a few minutes.
 
 **Server:**
 
@@ -118,14 +139,19 @@ sudo k3s kubectl -n flux-system get kustomization ente
 
 ```sh
 # Shows what is in the ente namespace
-sudo k3s kubectl -n ente get deploy,svc,ingress,secret
+sudo k3s kubectl -n ente get deploy,svc,ingress,secret,configmap
 ```
 
-You should see `READY True`, both deployments at `0/0` and the secret `museum-config`.
+You should see `READY True`, both deployments at `0/0` the secret `museum-credentials` and a ConfigMap `museum-config-...`.
 
 ## Step 2: let the pods into the database (PR A)
 
-**Laptop**, in `server-mgmt`, on the PR A branch:
+**Laptop**, in `server-mgmt`:
+
+```sh
+# Switches to the PR A branch
+git fetch && git switch claude/ente-pg-hba
+```
 
 ```sh
 # Shows what would change, without changing anything
@@ -153,7 +179,7 @@ sudo k3s kubectl run nettest --rm -it --restart=Never --image=busybox:1.37 -- sh
 You should see `OK`.
 
 ```sh
-# Logs in to the database from a pod, type the db password from museum.yaml (press Enter if no prompt shows)
+# Logs in to the database from a pod, type db.password from museum.yaml (press Enter if no prompt shows)
 sudo k3s kubectl run pgtest --rm -it --restart=Never --image=postgres:18-alpine -- psql -h 192.168.5.17 -U ente_user -d ente_db -W -c 'select version, dirty from schema_migrations'
 ```
 
@@ -191,13 +217,15 @@ docker compose stop museum web
 ```
 
 ```sh
-# Creates a directory only postgres can access
-sudo install -d -m 700 -o postgres /var/tmp/ente-pre-k3s
+# Runs the nightly backup jobs now: database dumps and a copy of ~/my-ente into hdd-pool/backups
+sudo systemctl start backup-postgres-dump.service backup-rsync.service
 ```
 
+The command returns when both are done, and prints nothing if they succeed.
+
 ```sh
-# Takes a fresh database dump
-sudo -u postgres pg_dump -Fc -f /var/tmp/ente-pre-k3s/ente_db.dump ente_db
+# Shows that today's dump of the Ente database exists
+sudo ls -l /mnt/hdd-pool/backups/postgres/ente_db-$(date +%Y%m%d).dump
 ```
 
 ```sh
@@ -207,7 +235,7 @@ sudo -u postgres createdb ente_restoretest
 
 ```sh
 # Restores the dump into the test database
-sudo -u postgres pg_restore --no-owner -d ente_restoretest /var/tmp/ente-pre-k3s/ente_db.dump
+sudo -u postgres pg_restore --no-owner -d ente_restoretest /mnt/hdd-pool/backups/postgres/ente_db-$(date +%Y%m%d).dump
 ```
 
 ```sh
@@ -228,13 +256,14 @@ sudo -u postgres dropdb ente_restoretest
 ```
 
 ```sh
-# Takes a snapshot of the photos
-sudo zfs snapshot hdd-pool/rustfs@pre-ente-k3s
+# Takes a snapshot of the photos and of the backups you just made
+sudo zfs snapshot hdd-pool/rustfs@pre-ente-k3s hdd-pool/backups@pre-ente-k3s
 ```
 
 ## Step 6: start the pods (PR B)
 
-Merge PR B. Flux starts the pods within a few minutes.
+PR B targets PR 29's branch. Now that PR 29 is merged, ask Claude to change its target to `main`, check
+that the diff is only the two `replicas` lines, and merge it. Flux starts the pods within a few minutes.
 
 **Server:**
 
@@ -263,7 +292,12 @@ these restrictions, so this is the most likely place for problems.
 
 ## Step 7: switch the traffic in Caddy (PR C)
 
-**Laptop**, in `server-mgmt`, on the PR C branch:
+**Laptop**, in `server-mgmt`:
+
+```sh
+# Switches to the PR C branch
+git fetch && git switch claude/ente-caddy-traefik
+```
 
 ```sh
 # Shows the Caddyfile change without making it
@@ -283,6 +317,23 @@ Then test on the web and on a phone:
 - [ ] Open a shared album link
 
 If everything works, merge PR C. The downtime is over.
+
+### Optional: copy to the backup disk
+
+Both snapshots are on the same pool as the originals. To also get them onto the removable disk, plug it
+in and run this on the **server**. It can take hours and does not have to finish before step 6.
+
+```sh
+# Starts a tmux session, so the copy survives a dropped SSH connection
+tmux new -s backup
+```
+
+```sh
+# Copies the datasets, including the new snapshots, to the backup disk
+sudo backup-to-disk
+```
+
+Unplug the disk only when you see `Safe to unplug`.
 
 ## If something goes wrong: roll back
 
@@ -331,7 +382,7 @@ The dump and the snapshot are only needed if data has gone wrong. Do not restore
 
 ## After one to two weeks
 
-Remove compose, the old firewall ports, the dump and the snapshot. Those steps will be written then.
+Remove compose, the old firewall ports and the two snapshots. Those steps will be written then.
 Do not run `docker compose up` in `my-ente` in the meantime.
 
 ## How it went

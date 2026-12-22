@@ -7,3 +7,4 @@ resources:
   - sonarqube.yaml
   - claude-code.yaml
   - agents.yaml
+  - ente.yaml

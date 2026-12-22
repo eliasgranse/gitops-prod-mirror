@@ -7,3 +7,9 @@ resources:
   - museum.yaml
   - web.yaml
   - ingress.yaml
+  - museum-credentials.sops.yaml
+# The hash suffix on the ConfigMap name restarts museum when the config changes.
+configMapGenerator:
+  - name: museum-config
+    files:
+      - museum.yaml=config/museum.yaml
