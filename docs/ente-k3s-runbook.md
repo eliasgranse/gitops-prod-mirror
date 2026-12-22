@@ -40,8 +40,10 @@ Step 3 tests this. Do not run `--tags firewall`, because it resets the whole fir
 
 PR 29 creates everything in the cluster but starts no pods.
 
-**Laptop**, in `gitops-prod`. The secret is created by hand: you paste `museum.yaml` into an editor
-that `sops` opens, and `sops` encrypts it when you save.
+The config is split in two. Everything that is not secret is already in `apps/ente/config/museum.yaml`.
+You only create the secrets file, `credentials.yaml`, by hand. museum merges the two.
+
+**Laptop**, in `gitops-prod`:
 
 ```sh
 # Fetches the PR branch and switches to it
@@ -49,45 +51,64 @@ git fetch && git switch claude/ente-k3s-manifests && git pull
 ```
 
 ```sh
-# Copies museum.yaml to the clipboard, indented four spaces (replace <server> with your ssh name)
-ssh <server> cat /home/eliasgranse/my-ente/museum.yaml | sed 's/^/    /' | pbcopy
+# Shows the current config, including secrets (replace <server> with your ssh name)
+ssh <server> cat /home/eliasgranse/my-ente/museum.yaml
 ```
+
+Compare the values that are not secret with `apps/ente/config/museum.yaml`. `db.host` is meant to differ.
+If anything else differs, stop.
 
 ```sh
 # Opens a new file in nano; it is encrypted when you save and quit
-EDITOR=nano sops apps/ente/museum-config.sops.yaml
+EDITOR=nano sops apps/ente/museum-credentials.sops.yaml
 ```
 
-Delete all the example text, type this, and paste the clipboard on the line after `museum.yaml: |`:
+Delete all the example text and paste this. Then copy each value from the output above, exactly as written there:
 
 ```yaml
 apiVersion: v1
 kind: Secret
 metadata:
-  name: museum-config
+  name: museum-credentials
   namespace: ente
 stringData:
-  museum.yaml: |
+  credentials.yaml: |
+    db:
+      password:
+    s3:
+      b2-eu-cen:
+        key:
+        secret:
+      wasabi-eu-central-2-v3:
+        key:
+        secret:
+      scw-eu-fr-v3:
+        key:
+        secret:
+    key:
+      encryption:
+      hash:
+    jwt:
+      secret:
+    internal:
+      hardcoded-ott:
+        emails:
+          -
 ```
 
-In the pasted text, find the `db:` section and change `host: host.docker.internal` to `host: host-postgres`.
-Change nothing else. Save with Ctrl+O and Enter, then quit with Ctrl+X.
-
-```sh
-# Empties the clipboard, which held the secrets
-pbcopy < /dev/null
-```
+Put a space after each `:` and `-` before the value. Copy every line of the `emails` list.
+Save with Ctrl+O and Enter, then quit with Ctrl+X.
 
 ```sh
 # Shows the saved file
-cat apps/ente/museum-config.sops.yaml
+cat apps/ente/museum-credentials.sops.yaml
 ```
 
-You should see `museum.yaml: ENC[...]` and no readable passwords or keys. If you see any, stop and do not commit.
+You should see `credentials.yaml: ENC[...]` and no readable passwords or keys. If you see any, stop and do not commit.
 
 Now add one line in each of two files, under `resources:`:
 
-- `  - museum-config.sops.yaml` in `apps/ente/kustomization.yaml`
+- `  - museum-credentials.sops.yaml` in `apps/ente/kustomization.yaml`
 - `  - ente.yaml` in `clusters/jonsbo-n5/apps/kustomization.yaml`
 
 ```sh
@@ -95,11 +116,11 @@ Now add one line in each of two files, under `resources:`:
 git status
 ```
 
-You should see the new file `museum-config.sops.yaml` and two changed `kustomization.yaml` files.
+You should see the new file `museum-credentials.sops.yaml` and two changed `kustomization.yaml` files.
 
 ```sh
 # Commits the changes
-git add apps clusters && git commit -m "ente: add museum-config secret"
+git add apps clusters && git commit -m "ente: add museum-credentials secret"
 ```
 
 ```sh
@@ -118,10 +139,10 @@ sudo k3s kubectl -n flux-system get kustomization ente
 
 ```sh
 # Shows what is in the ente namespace
-sudo k3s kubectl -n ente get deploy,svc,ingress,secret
+sudo k3s kubectl -n ente get deploy,svc,ingress,secret,configmap
 ```
 
-You should see `READY True`, both deployments at `0/0` and the secret `museum-config`.
+You should see `READY True`, both deployments at `0/0` the secret `museum-credentials` and a ConfigMap `museum-config-...`.
 
 ## Step 2: let the pods into the database (PR A)
 
@@ -158,7 +179,7 @@ sudo k3s kubectl run nettest --rm -it --restart=Never --image=busybox:1.37 -- sh
 You should see `OK`.
 
 ```sh
-# Logs in to the database from a pod, type the db password from museum.yaml (press Enter if no prompt shows)
+# Logs in to the database from a pod, type db.password from museum.yaml (press Enter if no prompt shows)
 sudo k3s kubectl run pgtest --rm -it --restart=Never --image=postgres:18-alpine -- psql -h 192.168.5.17 -U ente_user -d ente_db -W -c 'select version, dirty from schema_migrations'
 ```
 

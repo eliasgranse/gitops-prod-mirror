@@ -1,0 +1,39 @@
+# Ente museum config without secrets. Kustomize turns this into the ConfigMap museum-config.
+# museum reads /credentials.yaml (the Secret museum-credentials) first and then this file, and
+# merges them. A key set here wins, so never add a secret key here, not even an empty one.
+
+db:
+  host: host-postgres
+  port: 5432
+  name: ente_db
+  user: ente_user
+
+s3:
+  are_local_buckets: false
+  use_path_style_urls: true
+  b2-eu-cen:
+    endpoint: https://s3.navra.se
+    region: eu-central-2
+    bucket: b2-eu-cen
+  # Dead quickstart placeholders, carried over unchanged from compose.
+  wasabi-eu-central-2-v3:
+    endpoint: localhost:3200
+    region: eu-central-2
+    bucket: wasabi-eu-central-2-v3
+    compliance: false
+  scw-eu-fr-v3:
+    endpoint: localhost:3200
+    region: eu-central-2
+    bucket: scw-eu-fr-v3
+
+apps:
+  public-albums: https://albums.ente.navra.se
+  cast: https://cast.ente.navra.se
+  public-locker: https://share.ente.navra.se
+  embed-albums: https://embed.ente.navra.se
+  accounts: https://accounts.ente.navra.se
+
+internal:
+  disable-registration: false
+  admins:
+    - 1580559962386438

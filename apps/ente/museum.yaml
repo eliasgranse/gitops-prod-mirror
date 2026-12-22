@@ -49,6 +49,10 @@ spec:
               mountPath: /museum.yaml
               subPath: museum.yaml
               readOnly: true
+            - name: credentials
+              mountPath: /credentials.yaml
+              subPath: credentials.yaml
+              readOnly: true
             - name: data
               mountPath: /data
               readOnly: true
@@ -73,8 +77,11 @@ spec:
             failureThreshold: 3
       volumes:
         - name: config
+          configMap:
+            name: museum-config
+        - name: credentials
           secret:
-            secretName: museum-config
+            secretName: museum-credentials
         - name: data
           emptyDir: {}
         - name: tmp
