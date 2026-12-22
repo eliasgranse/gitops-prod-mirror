@@ -217,13 +217,15 @@ docker compose stop museum web
 ```
 
 ```sh
-# Creates a directory only postgres can access
-sudo install -d -m 700 -o postgres /var/tmp/ente-pre-k3s
+# Runs the nightly backup jobs now: database dumps and a copy of ~/my-ente into hdd-pool/backups
+sudo systemctl start backup-postgres-dump.service backup-rsync.service
 ```
 
+The command returns when both are done, and prints nothing if they succeed.
+
 ```sh
-# Takes a fresh database dump
-sudo -u postgres pg_dump -Fc -f /var/tmp/ente-pre-k3s/ente_db.dump ente_db
+# Shows that today's dump of the Ente database exists
+sudo ls -l /mnt/hdd-pool/backups/postgres/ente_db-$(date +%Y%m%d).dump
 ```
 
 ```sh
@@ -233,7 +235,7 @@ sudo -u postgres createdb ente_restoretest
 
 ```sh
 # Restores the dump into the test database
-sudo -u postgres pg_restore --no-owner -d ente_restoretest /var/tmp/ente-pre-k3s/ente_db.dump
+sudo -u postgres pg_restore --no-owner -d ente_restoretest /mnt/hdd-pool/backups/postgres/ente_db-$(date +%Y%m%d).dump
 ```
 
 ```sh
@@ -254,8 +256,8 @@ sudo -u postgres dropdb ente_restoretest
 ```
 
 ```sh
-# Takes a snapshot of the photos
-sudo zfs snapshot hdd-pool/rustfs@pre-ente-k3s
+# Takes a snapshot of the photos and of the backups you just made
+sudo zfs snapshot hdd-pool/rustfs@pre-ente-k3s hdd-pool/backups@pre-ente-k3s
 ```
 
 ## Step 6: start the pods (PR B)
@@ -316,6 +318,23 @@ Then test on the web and on a phone:
 
 If everything works, merge PR C. The downtime is over.
 
+### Optional: copy to the backup disk
+
+Both snapshots are on the same pool as the originals. To also get them onto the removable disk, plug it
+in and run this on the **server**. It can take hours and does not have to finish before step 6.
+
+```sh
+# Starts a tmux session, so the copy survives a dropped SSH connection
+tmux new -s backup
+```
+
+```sh
+# Copies the datasets, including the new snapshots, to the backup disk
+sudo backup-to-disk
+```
+
+Unplug the disk only when you see `Safe to unplug`.
+
 ## If something goes wrong: roll back
 
 The order matters: **stop the pods first, start compose last.** The database and photos are the same,
@@ -363,7 +382,7 @@ The dump and the snapshot are only needed if data has gone wrong. Do not restore
 
 ## After one to two weeks
 
-Remove compose, the old firewall ports, the dump and the snapshot. Those steps will be written then.
+Remove compose, the old firewall ports and the two snapshots. Those steps will be written then.
 Do not run `docker compose up` in `my-ente` in the meantime.
 
 ## How it went
