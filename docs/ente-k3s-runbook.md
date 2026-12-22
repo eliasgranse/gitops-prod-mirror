@@ -396,7 +396,7 @@ Written and run on 2026-12-22.
 | 2 pg_hba | 2026-12-22 | PR 58 merged, then applied from `main`. |
 | 3 Network and login | 2026-12-22 | Both OK, schema version 125. The first login attempt failed at the password prompt. |
 | 4 Version | 2026-12-22 | Both image digests matched. |
-| 5 Stop and backup | 2026-12-22 | Compose stopped and backup jobs run. Snapshots taken. Restore check: not recorded. |
+| 5 Stop and backup | 2026-12-22 | Compose stopped and backup jobs run. Restore check gave the same user and file counts. Snapshots taken. |
 | 6 Pods | 2026-12-22 | PR 31 merged, `/ping` through Traefik answered `pong`. |
 | 7 Caddy | 2026-12-22 | The first Ansible run did not change the server: Caddy still pointed at `localhost:8080` and returned 502. The likely cause was a local `main` that had not been pulled. PR 59 is merged; the fix was to pull and run again. |
 | Smoke test | 2026-12-22 | Web login, photos (also in a private window) and upload work. Shared album link not tested. Phone and deleting the test photo: not recorded. |
