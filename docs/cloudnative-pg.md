@@ -22,34 +22,34 @@ Postgres stays as it is and every app keeps using it.
 
 2. **Backup credentials.** Do the two sections below first.
 
-## Bucket and key (on the server)
+## Bucket and key (on the laptop, in server-mgmt)
 
 The backups go to the bucket `cnpg-backups` in RustFS, with its own key that can
-only reach that bucket.
+only reach that bucket. Ansible creates both (server-mgmt PR 62, merge it first).
 
 ```sh
-# Log in to RustFS; it asks for the root access key and secret (in the Ansible vault)
-mc alias set rustfs http://localhost:9000
+# Generate the access key, and copy it
+openssl rand -hex 10
 ```
 
 ```sh
-# Create the bucket
-mc mb rustfs/cnpg-backups
+# Generate the secret key, and copy it
+openssl rand -hex 20
 ```
 
 ```sh
-# Write a policy that allows only this bucket
-echo '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:ListBucket","s3:GetBucketLocation","s3:ListBucketMultipartUploads","s3:GetObject","s3:PutObject","s3:DeleteObject","s3:ListMultipartUploadParts","s3:AbortMultipartUpload"],"Resource":["arn:aws:s3:::cnpg-backups","arn:aws:s3:::cnpg-backups/*"]}]}' > /tmp/cnpg-policy.json
+# Add vault_cnpg_backup_access_key and vault_cnpg_backup_secret_key
+ansible-vault edit group_vars/homeservers/vault.yml
 ```
 
 ```sh
-# Create the key (put the root access key at the end); copy the two values it prints
-mc admin user svcacct add --policy /tmp/cnpg-policy.json rustfs ROOT_ACCESS_KEY
+# Commit the encrypted vault
+git commit -m "vault: add cnpg backup key" group_vars/homeservers/vault.yml && git push
 ```
 
 ```sh
-# Forget the root login
-mc alias remove rustfs
+# Create the bucket and the key (add --check first to preview)
+ansible-playbook playbooks/playbook.yaml --tags rustfs --diff
 ```
 
 ## Secret (on the laptop, in gitops-prod)
