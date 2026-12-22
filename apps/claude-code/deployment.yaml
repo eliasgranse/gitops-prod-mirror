@@ -7,7 +7,9 @@ metadata:
   name: claude-code
   namespace: claude-code
 spec:
-  replicas: 1
+  # Scaled to zero: the cloud version of Claude Code is used instead. The PVC (login),
+  # Secrets and NetworkPolicy are kept; set back to 1 to bring the agent back.
+  replicas: 0
   # Recreate: one replica on a ReadWriteOnce volume, and never two agents on one login.
   strategy:
     type: Recreate
