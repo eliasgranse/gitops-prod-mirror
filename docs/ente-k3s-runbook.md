@@ -25,13 +25,13 @@ Downtime starts at step 5 and is normally under an hour. Nothing before that aff
 - Do not change the Ente version during the move.
 - The vulnerability exceptions in PR 29 cover the two old images and expire on 2027-01-22. Upgrade Ente as a separate job after the move.
 
-## Step 0: ask for three PRs
+## Step 0: the three other PRs
 
-Tell Claude "open the PRs". Do not merge them until this runbook says so.
+They are already open. Do not merge them until this runbook says so.
 
-- **PR A** (server-mgmt): one `pg_hba.conf` line so pods can log in to `ente_db`.
-- **PR B** (gitops-prod): `replicas: 1` for museum and web. This is the start button.
-- **PR C** (server-mgmt): Caddy points Ente's eight hostnames at Traefik.
+- **PR A**, [server-mgmt #58](https://forgejo.internal.navra.se/Homelab/server-mgmt/pulls/58): one `pg_hba.conf` rule so pods can log in to `ente_db`. Step 2.
+- **PR B**, [gitops-prod #31](https://forgejo.internal.navra.se/Homelab/gitops-prod/pulls/31): `replicas: 1` for museum and web. This is the start button. Step 6.
+- **PR C**, [server-mgmt #59](https://forgejo.internal.navra.se/Homelab/server-mgmt/pulls/59): Caddy points Ente's eight hostnames at Traefik. Step 7.
 
 No firewall change should be needed: port 5432 is already open to pods and 443 is open to everyone.
 Step 3 tests this. Do not run `--tags firewall`, because it resets the whole firewall.
@@ -107,7 +107,7 @@ git add apps clusters && git commit -m "ente: add museum-config secret"
 git pull --rebase && git push
 ```
 
-Wait for the checks to pass and merge PR 29. Flux reads a GitHub mirror, so it can take a few minutes.
+Wait for the checks to pass and merge PR 29 (with a merge commit, not squash or rebase, so PR B still applies cleanly). Flux reads a GitHub mirror, so it can take a few minutes.
 
 **Server:**
 
@@ -125,7 +125,12 @@ You should see `READY True`, both deployments at `0/0` and the secret `museum-co
 
 ## Step 2: let the pods into the database (PR A)
 
-**Laptop**, in `server-mgmt`, on the PR A branch:
+**Laptop**, in `server-mgmt`:
+
+```sh
+# Switches to the PR A branch
+git fetch && git switch claude/ente-pg-hba
+```
 
 ```sh
 # Shows what would change, without changing anything
@@ -234,7 +239,8 @@ sudo zfs snapshot hdd-pool/rustfs@pre-ente-k3s
 
 ## Step 6: start the pods (PR B)
 
-Merge PR B. Flux starts the pods within a few minutes.
+PR B targets PR 29's branch. Now that PR 29 is merged, ask Claude to change its target to `main`, check
+that the diff is only the two `replicas` lines, and merge it. Flux starts the pods within a few minutes.
 
 **Server:**
 
@@ -263,7 +269,12 @@ these restrictions, so this is the most likely place for problems.
 
 ## Step 7: switch the traffic in Caddy (PR C)
 
-**Laptop**, in `server-mgmt`, on the PR C branch:
+**Laptop**, in `server-mgmt`:
+
+```sh
+# Switches to the PR C branch
+git fetch && git switch claude/ente-caddy-traefik
+```
 
 ```sh
 # Shows the Caddyfile change without making it
