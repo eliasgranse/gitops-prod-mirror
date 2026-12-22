@@ -1,0 +1,45 @@
+# Continuous WAL archiving plus a nightly base backup to RustFS, kept 14 days.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: rustfs
+  namespace: postgres
+spec:
+  retentionPolicy: 14d
+  configuration:
+    destinationPath: s3://cnpg-backups/
+    endpointURL: http://host-rustfs:9000
+    s3Credentials:
+      accessKeyId:
+        name: cnpg-backup-s3
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: cnpg-backup-s3
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+  # Newer AWS SDKs send checksums that many S3-compatible servers reject.
+  instanceSidecarConfiguration:
+    env:
+      - name: AWS_REQUEST_CHECKSUM_CALCULATION
+        value: when_required
+      - name: AWS_RESPONSE_CHECKSUM_VALIDATION
+        value: when_required
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: postgres-nightly
+  namespace: postgres
+spec:
+  # Six fields, seconds first: 01:30 UTC every night.
+  schedule: "0 30 1 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: postgres
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

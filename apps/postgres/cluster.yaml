@@ -14,6 +14,11 @@ spec:
   imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie@sha256:098d55e73d851849dc7eb0cc4d7f2c93c33c57696bcccccedbde746641e21b54
   # One node, one instance: a PodDisruptionBudget would only block node drains.
   enablePDB: false
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: rustfs
   storage:
     storageClass: local-path
     size: 10Gi
