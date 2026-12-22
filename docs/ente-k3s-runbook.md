@@ -1,311 +1,311 @@
-# Flytta Ente till K3s: guide att köra själv
+# Moving Ente to k3s: a runbook to follow by hand
 
-Det här är en körguide för en människa. Kör ett kommando i taget. Varför och bakgrund finns i
-`docs/ente-k3s-migration.md` i server-mgmt. Fyll i [Så gick det](#så-gick-det) medan du kör.
+This runbook is meant for a human. Run one command at a time. The reasoning and background are in
+`docs/ente-k3s-migration.md` in server-mgmt. Fill in [How it went](#how-it-went) as you go.
 
-## Vad som händer
+## What happens
 
-Bara appen flyttar. Databasen (`ente_db` i Postgres) och bilderna (RustFS, cirka 640 GB) ligger kvar
-på servern, så inget stort kopieras.
+Only the app moves. The database (`ente_db` in Postgres) and the photos (RustFS, about 640 GB) stay
+on the server, so nothing large is copied.
 
-| Del | Idag | Efter flytten |
+| Part | Today | After the move |
 |---|---|---|
-| museum (API) och web | docker compose i `~/my-ente` | poddar i K3s, namespace `ente` |
-| Databas och bilder | på servern | oförändrat |
-| Trafiken | Caddy till `localhost:8080` och `3000-3006` | Caddy till Traefik (`10.43.0.80`) till podden |
+| museum (API) and web | docker compose in `~/my-ente` | pods in k3s, namespace `ente` |
+| Database and photos | on the server | unchanged |
+| Traffic | Caddy to `localhost:8080` and `3000-3006` | Caddy to Traefik (`10.43.0.80`) to the pod |
 
-**Compose och podden får aldrig köra samtidigt.** Två museum mot samma databas kan förstöra data.
+**Compose and the pods must never run at the same time.** Two museums on one database can corrupt data.
 
-Nertiden börjar i steg 5 och är normalt under en timme. Allt före det påverkar inte användarna.
+Downtime starts at step 5 and is normally under an hour. Nothing before that affects users.
 
-## Innan du börjar
+## Before you start
 
-- **Servern** betyder en SSH-session till jonsbo. **Datorn** betyder din Mac, i en klonad repo-mapp.
-- Om något inte ser ut som under "Du ska se", stanna och skicka utskriften till Claude. Ta bort lösenord och nycklar först.
-- Byt inte version på Ente under flytten.
-- Undantagen för kända sårbarheter i PR 29 gäller de två gamla images och går ut 2027-01-22. Uppgradera Ente som ett eget jobb efter flytten.
+- **Server** means an SSH session on jonsbo. **Laptop** means your Mac, in a cloned repo.
+- If something does not match "You should see", stop and send the output to Claude. Remove passwords and keys first.
+- Do not change the Ente version during the move.
+- The vulnerability exceptions in PR 29 cover the two old images and expire on 2027-01-22. Upgrade Ente as a separate job after the move.
 
-## Steg 0: be om tre PR:er
+## Step 0: ask for three PRs
 
-Skriv "öppna PR:erna" till Claude. Merga dem inte förrän guiden säger till.
+Tell Claude "open the PRs". Do not merge them until this runbook says so.
 
-- **PR A** (server-mgmt): en rad i `pg_hba.conf` så att poddar får logga in i `ente_db`.
-- **PR B** (gitops-prod): `replicas: 1` för museum och web. Det är startknappen.
-- **PR C** (server-mgmt): Caddy pekar Entes åtta adresser mot Traefik.
+- **PR A** (server-mgmt): one `pg_hba.conf` line so pods can log in to `ente_db`.
+- **PR B** (gitops-prod): `replicas: 1` for museum and web. This is the start button.
+- **PR C** (server-mgmt): Caddy points Ente's eight hostnames at Traefik.
 
-Ingen brandväggsändring ska behövas: port 5432 är redan öppen för poddar och 443 är öppen för alla.
-Det testas i steg 3. Kör inte `--tags firewall`, eftersom den återställer hela brandväggen.
+No firewall change should be needed: port 5432 is already open to pods and 443 is open to everyone.
+Step 3 tests this. Do not run `--tags firewall`, because it resets the whole firewall.
 
-## Steg 1: lägg in hemligheten och merga PR 29
+## Step 1: add the secret and merge PR 29
 
-PR 29 skapar allt i klustret men startar noll poddar.
+PR 29 creates everything in the cluster but starts no pods.
 
-**Datorn**, i `gitops-prod`:
+**Laptop**, in `gitops-prod`:
 
 ```sh
-# Hämtar PR-grenen och byter till den
+# Fetches the PR branch and switches to it
 git fetch && git switch claude/ente-k3s-manifests
 ```
 
 ```sh
-# Krypterar museum.yaml till en SOPS-secret, klartexten sparas inte (byt <server> mot ditt ssh-namn)
+# Encrypts museum.yaml into a SOPS secret, the plaintext is not saved (replace <server> with your ssh name)
 ssh <server> cat /home/eliasgranse/my-ente/museum.yaml | python3 scripts/ente-secret.py
 ```
 
 ```sh
-# Visar vad skriptet ändrade
+# Shows what the script changed
 git status
 ```
 
-Du ska se en ny fil `museum-config.sops.yaml` och två ändrade `kustomization.yaml`.
+You should see a new file `museum-config.sops.yaml` and two changed `kustomization.yaml` files.
 
 ```sh
-# Sparar ändringarna
+# Commits the changes
 git add -A && git commit -m "ente: add museum-config secret"
 ```
 
 ```sh
-# Hämtar det som tillkommit på grenen och skickar upp din commit
+# Gets anything added to the branch and pushes your commit
 git pull --rebase && git push
 ```
 
-Vänta tills kontrollerna är gröna och merga PR 29. Flux läser en GitHub-spegel, så det kan ta några minuter.
+Wait for the checks to pass and merge PR 29. Flux reads a GitHub mirror, so it can take a few minutes.
 
-**Servern:**
+**Server:**
 
 ```sh
-# Visar om Flux har lagt in Ente
+# Shows whether Flux has applied Ente
 sudo k3s kubectl -n flux-system get kustomization ente
 ```
 
 ```sh
-# Visar vad som finns i namespace ente
+# Shows what is in the ente namespace
 sudo k3s kubectl -n ente get deploy,svc,ingress,secret
 ```
 
-Du ska se `READY True`, båda deployments på `0/0` och secreten `museum-config`.
+You should see `READY True`, both deployments at `0/0` and the secret `museum-config`.
 
-## Steg 2: släpp in poddarna i databasen (PR A)
+## Step 2: let the pods into the database (PR A)
 
-**Datorn**, i `server-mgmt`, på grenen för PR A:
+**Laptop**, in `server-mgmt`, on the PR A branch:
 
 ```sh
-# Visar vad som skulle ändras, utan att ändra något
+# Shows what would change, without changing anything
 ansible-playbook playbooks/playbook.yaml --tags postgresql --check --diff
 ```
 
-Du ska se en ny rad för `ente_db`, `ente_user` och `10.42.0.0/16`. Syns andra ändringar, stanna.
+You should see one new line for `ente_db`, `ente_user` and `10.42.0.0/16`. If there are other changes, stop.
 
 ```sh
-# Lägger in raden och laddar om Postgres
+# Adds the line and reloads Postgres
 ansible-playbook playbooks/playbook.yaml --tags postgresql
 ```
 
-Merga PR A när det gått bra.
+Merge PR A when it has worked.
 
-## Steg 3: testa nätet och inloggningen
+## Step 3: test the network and the login
 
-**Servern:**
+**Server:**
 
 ```sh
-# Testar att en podd når Postgres (5432) och Caddy (443)
+# Tests that a pod reaches Postgres (5432) and Caddy (443)
 sudo k3s kubectl run nettest --rm -it --restart=Never --image=busybox:1.37 -- sh -c 'nc -zw3 192.168.5.17 5432 && nc -zw3 192.168.5.17 443 && echo OK'
 ```
 
-Du ska se `OK`.
+You should see `OK`.
 
 ```sh
-# Loggar in i databasen från en podd, skriv db-lösenordet ur museum.yaml (tryck Enter om ingen fråga syns)
+# Logs in to the database from a pod, type the db password from museum.yaml (press Enter if no prompt shows)
 sudo k3s kubectl run pgtest --rm -it --restart=Never --image=postgres:18-alpine -- psql -h 192.168.5.17 -U ente_user -d ente_db -W -c 'select version, dirty from schema_migrations'
 ```
 
-Du ska se en rad med ett versionsnummer (125 den 2026-12-07) och `f`.
+You should see one row with a version number (125 on 2026-12-07) and `f`.
 
-## Steg 4: kontrollera att det är samma version
+## Step 4: check that the version is the same
 
-**Servern**, i `/home/eliasgranse/my-ente`:
+**Server**, in `/home/eliasgranse/my-ente`:
 
 ```sh
-# Visar vilken image museum kör just nu
+# Shows which image museum is running now
 docker image inspect --format '{{.RepoDigests}}' "$(docker inspect --format '{{.Image}}' "$(docker compose ps -q museum)")"
 ```
 
 ```sh
-# Samma sak för web
+# The same for web
 docker image inspect --format '{{.RepoDigests}}' "$(docker inspect --format '{{.Image}}' "$(docker compose ps -q web)")"
 ```
 
-Du ska se att museum har en digest som börjar `sha256:e9e06eb0` och web `sha256:d9fe1148`.
-Annars, stanna: då måste manifesten ändras först.
+You should see a museum digest starting `sha256:e9e06eb0` and a web digest starting `sha256:d9fe1148`.
+If not, stop: the manifests must be changed first.
 
-## Steg 5: stoppa compose och säkra data (nertiden börjar)
+## Step 5: stop compose and secure the data (downtime starts)
 
-Säg till användarna först. Kör allt på **servern**.
+Tell the users first. Run everything on the **server**.
 
 ```sh
-# Går till Entes mapp
+# Goes to the Ente directory
 cd /home/eliasgranse/my-ente
 ```
 
 ```sh
-# Stoppar Ente, så att ingen skriver till databasen
+# Stops Ente, so nothing writes to the database
 docker compose stop museum web
 ```
 
 ```sh
-# Skapar en mapp som bara postgres kommer åt
+# Creates a directory only postgres can access
 sudo install -d -m 700 -o postgres /var/tmp/ente-pre-k3s
 ```
 
 ```sh
-# Tar en färsk dump av databasen
+# Takes a fresh database dump
 sudo -u postgres pg_dump -Fc -f /var/tmp/ente-pre-k3s/ente_db.dump ente_db
 ```
 
 ```sh
-# Skapar en tom testdatabas
+# Creates an empty test database
 sudo -u postgres createdb ente_restoretest
 ```
 
 ```sh
-# Läser in dumpen i testdatabasen
+# Restores the dump into the test database
 sudo -u postgres pg_restore --no-owner -d ente_restoretest /var/tmp/ente-pre-k3s/ente_db.dump
 ```
 
 ```sh
-# Räknar användare och filer i originalet
+# Counts users and files in the original
 sudo -u postgres psql -d ente_db -c 'select (select count(*) from users) as users, (select count(*) from files) as files'
 ```
 
 ```sh
-# Räknar samma sak i testdatabasen
+# Counts the same in the test database
 sudo -u postgres psql -d ente_restoretest -c 'select (select count(*) from users) as users, (select count(*) from files) as files'
 ```
 
-Du ska se exakt samma siffror.
+You should see exactly the same numbers.
 
 ```sh
-# Tar bort testdatabasen
+# Removes the test database
 sudo -u postgres dropdb ente_restoretest
 ```
 
 ```sh
-# Tar en ögonblicksbild av bilderna
+# Takes a snapshot of the photos
 sudo zfs snapshot hdd-pool/rustfs@pre-ente-k3s
 ```
 
-## Steg 6: starta poddarna (PR B)
+## Step 6: start the pods (PR B)
 
-Merga PR B. Flux startar poddarna inom några minuter.
+Merge PR B. Flux starts the pods within a few minutes.
 
-**Servern:**
+**Server:**
 
 ```sh
-# Följer poddarna, avsluta med Ctrl+C
+# Watches the pods, quit with Ctrl+C
 sudo k3s kubectl -n ente get pods -w
 ```
 
-Du ska se båda som `1/1 Running`.
+You should see both as `1/1 Running`.
 
 ```sh
-# Visar museums logg
+# Shows the museum log
 sudo k3s kubectl -n ente logs deploy/museum --tail=50
 ```
 
-Du ska se att databasen konfigurerades och ingen migrering. Fel om `localhost:3200` är gamla och ofarliga.
+You should see that the database was configured and no migration ran. Errors about `localhost:3200` are old and harmless.
 
 ```sh
-# Testar API:t genom Traefik
+# Tests the API through Traefik
 curl -s -H 'Host: api.ente.navra.se' http://10.43.0.80/ping
 ```
 
-Du ska få ett svar, inte `404` eller `Bad Gateway`. Fastnar en podd, kör
-`sudo k3s kubectl -n ente describe pods` och skicka det till Claude. Poddarna har aldrig startats med
-de här begränsningarna, så det är den troligaste platsen för problem.
+You should get a response, not `404` or `Bad Gateway`. If a pod is stuck, run
+`sudo k3s kubectl -n ente describe pods` and send it to Claude. The pods have never been started with
+these restrictions, so this is the most likely place for problems.
 
-## Steg 7: byt trafiken i Caddy (PR C)
+## Step 7: switch the traffic in Caddy (PR C)
 
-**Datorn**, i `server-mgmt`, på grenen för PR C:
+**Laptop**, in `server-mgmt`, on the PR C branch:
 
 ```sh
-# Visar ändringen i Caddyfile utan att göra den
+# Shows the Caddyfile change without making it
 ansible-playbook playbooks/playbook.yaml --tags caddyfile --check --diff
 ```
 
 ```sh
-# Lägger in den och laddar om Caddy
+# Applies it and reloads Caddy
 ansible-playbook playbooks/playbook.yaml --tags caddyfile
 ```
 
-Testa sedan i webben och i en telefon:
+Then test on the web and on a phone:
 
-- [ ] Logga in
-- [ ] Bläddra och öppna några bilder
-- [ ] Ladda upp en testbild och radera den
-- [ ] Öppna en delad albumlänk
+- [ ] Log in
+- [ ] Browse and open some photos
+- [ ] Upload a test photo and delete it
+- [ ] Open a shared album link
 
-Fungerar allt, merga PR C. Nertiden är slut.
+If everything works, merge PR C. The downtime is over.
 
-## Om något går fel: backa
+## If something goes wrong: roll back
 
-Ordningen är viktig: **stäng av poddarna först, starta compose sist.** Databas och bilder är desamma,
-så ingen data går förlorad. Har du inte mergat PR B än behövs bara det sista kommandot.
+The order matters: **stop the pods first, start compose last.** The database and photos are the same,
+so no data is lost. If you have not merged PR B yet, you only need the last command.
 
-**Datorn**, i `gitops-prod`:
+**Laptop**, in `gitops-prod`:
 
 ```sh
-# Går till senaste main
+# Goes to the latest main
 git switch main && git pull
 ```
 
 ```sh
-# Sätter tillbaka noll poddar
+# Sets the pods back to zero
 sed -i '' 's/replicas: 1/replicas: 0/' apps/ente/museum.yaml apps/ente/web.yaml
 ```
 
 ```sh
-# Sparar och skickar upp
+# Commits and pushes
 git commit -am "ente: back to replicas 0" && git push
 ```
 
-**Servern** (vänta tills listan är tom):
+**Server** (wait until the list is empty):
 
 ```sh
-# Visar om några poddar finns kvar
+# Shows whether any pods are left
 sudo k3s kubectl -n ente get pods
 ```
 
-**Datorn**, i `server-mgmt`, bara om du hann till steg 7 (har du redan mergat PR C, be om en revert först):
+**Laptop**, in `server-mgmt`, only if you got to step 7 (if you already merged PR C, ask for a revert first):
 
 ```sh
-# Går tillbaka till main och lägger in den gamla Caddy-konfigurationen
+# Goes back to main and applies the old Caddy configuration
 git switch main && ansible-playbook playbooks/playbook.yaml --tags caddyfile
 ```
 
-**Servern**, i `/home/eliasgranse/my-ente`:
+**Server**, in `/home/eliasgranse/my-ente`:
 
 ```sh
-# Startar gamla Ente igen
+# Starts the old Ente again
 docker compose up -d
 ```
 
-Dumpen och ögonblicksbilden behövs bara om data blivit fel. Återläs inte på egen hand, ta det med Claude.
+The dump and the snapshot are only needed if data has gone wrong. Do not restore on your own, work through it with Claude.
 
-## Efter en till två veckor
+## After one to two weeks
 
-Städa bort compose, gamla portar i brandväggen, dumpen och ögonblicksbilden. De stegen skrivs då.
-Kör inte `docker compose up` i `my-ente` under tiden.
+Remove compose, the old firewall ports, the dump and the snapshot. Those steps will be written then.
+Do not run `docker compose up` in `my-ente` in the meantime.
 
-## Så gick det
+## How it went
 
-Guiden är skriven 2026-12-22 och ännu inte körd. Fyll i efter varje steg, även det som avvek.
+Written 2026-12-22 and not yet run. Fill in after each step, including anything that differed.
 
-| Steg | Datum | Utfall och avvikelser |
+| Step | Date | Outcome and deviations |
 |---|---|---|
-| 1 Hemlighet och PR 29 | | |
+| 1 Secret and PR 29 | | |
 | 2 pg_hba | | |
-| 3 Nät och inloggning | | |
+| 3 Network and login | | |
 | 4 Version | | |
-| 5 Stopp och backup | | |
-| 6 Poddar | | |
+| 5 Stop and backup | | |
+| 6 Pods | | |
 | 7 Caddy | | |
