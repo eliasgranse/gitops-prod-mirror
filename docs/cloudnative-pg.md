@@ -10,10 +10,15 @@ Postgres stays as it is and every app keeps using it.
 
 ## Before you register the database
 
-1. **Decide where the data lives.** `local-path` puts volumes under
-   `/var/lib/rancher/k3s/storage`, on the small root filesystem. To use a ZFS
-   dataset, set `k3s_local_storage_path` in server-mgmt and apply it first. An
-   existing volume does not move when the path changes.
+1. **Storage.** Volumes go on the ZFS dataset `hdd-pool/k3s-storage`
+   (server-mgmt `docs/k3s-storage.md`). Check that k3s uses it, because an
+   existing volume does not move:
+
+   ```sh
+   # Must show /mnt/hdd-pool/k3s-storage
+   sudo k3s kubectl -n kube-system get configmap local-path-config -o yaml | grep k3s-storage
+   ```
+
 2. **Backups.** Nothing backs up this cluster. The nightly `pg_dump` job only
    covers the host Postgres. Do not move real data here until backups (to RustFS)
    are in place and one restore has been tested.
