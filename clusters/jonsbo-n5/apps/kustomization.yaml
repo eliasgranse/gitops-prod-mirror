@@ -8,3 +8,4 @@ resources:
   - claude-code.yaml
   - agents.yaml
   - ente.yaml
+  - cnpg.yaml

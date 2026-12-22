@@ -1,0 +1,25 @@
+# Single-instance Postgres managed by CloudNativePG. Same major version as the
+# host (18). No app uses it yet. Read docs/cloudnative-pg.md before registering it.
+#
+# Deleting this object deletes its volume, so Flux prune is disabled for it.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres
+  namespace: postgres
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:18.7-standard-trixie@sha256:098d55e73d851849dc7eb0cc4d7f2c93c33c57696bcccccedbde746641e21b54
+  # One node, one instance: a PodDisruptionBudget would only block node drains.
+  enablePDB: false
+  storage:
+    storageClass: local-path
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 1Gi
