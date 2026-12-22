@@ -142,6 +142,55 @@ sudo k3s kubectl -n postgres delete cluster.postgresql.cnpg.io postgres-restore
 sudo k3s kubectl -n postgres exec postgres-1 -c postgres -- psql -d app -c 'drop table restore_test'
 ```
 
+## Databases for apps
+
+Each app gets a role in `apps/postgres/cluster.yaml`, a `Database` object and a
+password Secret. Hinode is first. Create its Secret **before merging**, on the
+laptop, on the PR branch:
+
+```sh
+# Switch to the branch
+git fetch && git switch claude/cnpg-hinode-db
+```
+
+```sh
+# Generate a password, and copy it
+openssl rand -hex 24
+```
+
+```sh
+# Opens an editor; the file is encrypted when you save and close
+sops apps/postgres/hinode-db.sops.yaml
+```
+
+Replace everything with this:
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: hinode-db
+  namespace: postgres
+  labels:
+    cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+  username: hinode
+  password: paste-here
+```
+
+```sh
+# Commit and push; the file must show only ENC[...] values
+git add apps/postgres/hinode-db.sops.yaml && git commit -m "add hinode db secret" && git push
+```
+
+After merging:
+
+```sh
+# APPLIED should be true
+sudo k3s kubectl -n postgres get databases.postgresql.cnpg.io
+```
+
 ## Moving an app later
 
 The migration plan starts with SonarQube, because losing it costs little. For

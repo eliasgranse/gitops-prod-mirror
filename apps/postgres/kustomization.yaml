@@ -6,3 +6,5 @@ resources:
   - host-rustfs.yaml
   - backup-s3.sops.yaml
   - backup.yaml
+  - hinode-db.sops.yaml
+  - database-hinode.yaml

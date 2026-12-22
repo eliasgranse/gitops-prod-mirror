@@ -1,0 +1,12 @@
+# Empty database for Hinode. The app still uses the host Postgres.
+# Removing this object keeps the database (reclaim policy retain).
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: hinode
+  namespace: postgres
+spec:
+  cluster:
+    name: postgres
+  name: hinode
+  owner: hinode

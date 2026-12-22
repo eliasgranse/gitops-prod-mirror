@@ -19,6 +19,14 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: rustfs
+  # One role per app. Passwords come from SOPS Secrets (docs/cloudnative-pg.md).
+  managed:
+    roles:
+      - name: hinode
+        ensure: present
+        login: true
+        passwordSecret:
+          name: hinode-db
   storage:
     storageClass: local-path
     size: 10Gi
