@@ -1,0 +1,94 @@
+# Ente API server. Staged at replicas 0: the compose project is still the only
+# writer. Cutover: server-mgmt docs/ente-k3s-migration.md section 6.
+# Same digest as compose runs (2026-12-07), so no schema migration on first boot.
+# Do not change the image during the move.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: museum
+  namespace: ente
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: museum
+  template:
+    metadata:
+      labels:
+        app: museum
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      hostAliases:
+        - ip: "192.168.5.17"
+          hostnames: ["s3.navra.se"]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: museum
+          image: ghcr.io/ente/server:latest@sha256:e9e06eb01834c38f41a3a09f9a64885b631346ce0005ccff2153faea403bd6e2
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: GIN_MODE
+              value: release
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /museum.yaml
+              subPath: museum.yaml
+              readOnly: true
+            - name: data
+              mountPath: /data
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          startupProbe:
+            httpGet: {path: /ping, port: http}
+            periodSeconds: 5
+            failureThreshold: 24
+          readinessProbe:
+            httpGet: {path: /ping, port: http}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /ping, port: http}
+            periodSeconds: 60
+            failureThreshold: 3
+      volumes:
+        - name: config
+          secret:
+            secretName: museum-config
+        - name: data
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: museum
+  namespace: ente
+spec:
+  selector:
+    app: museum
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

@@ -1,0 +1,28 @@
+# Postgres and RustFS stay on the host (see apps/stalwart/host-services.yaml).
+# museum itself reaches S3 through https://s3.navra.se (hostAliases), because the
+# same name goes into the presigned URLs that clients use.
+apiVersion: v1
+kind: Service
+metadata:
+  name: host-postgres
+  namespace: ente
+spec:
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: host-postgres
+  namespace: ente
+  labels:
+    kubernetes.io/service-name: host-postgres
+addressType: IPv4
+ports:
+  - name: postgres
+    port: 5432
+    protocol: TCP
+endpoints:
+  - addresses: ["192.168.5.17"]

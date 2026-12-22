@@ -25,6 +25,11 @@
   },
   "packageRules": [
     {
+      "description": "Ente is pinned to the digests compose ran until it has moved to k3s",
+      "matchPackageNames": ["ghcr.io/ente/server", "ghcr.io/ente/web"],
+      "enabled": false
+    },
+    {
       "description": "Vendored Flux Operator install.yaml is replaced by hand (see clusters/jonsbo-n5/flux-system/flux-operator/README.md)",
       "matchFileNames": [
         "clusters/jonsbo-n5/flux-system/flux-operator/**"

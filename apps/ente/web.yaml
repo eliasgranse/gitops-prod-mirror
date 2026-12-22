@@ -1,0 +1,122 @@
+# Ente web apps (static files in nginx). Staged at replicas 0, see museum.yaml.
+# The image's entrypoint rewrites files in /out and /etc/nginx at start, which a
+# read-only, non-root container cannot do. So an init container copies /out to an
+# emptyDir and sets the API origin there, and nginx is started directly.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+  namespace: ente
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101      # "nginx" user in the image
+        runAsGroup: 101
+        fsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: set-api-origin
+          image: ghcr.io/ente/web:latest@sha256:d9fe114825b27bd51be61a091e61b0e64117edb5bfd8cfb419ea404d4170e614
+          command:
+            - /bin/sh
+            - -ec
+            - |
+              cp -r /out/. /work/
+              find /work -name '*.js' -exec sed -i "s#ENTE_API_ORIGIN_PLACEHOLDER#$ENTE_API_ORIGIN#g" {} +
+          env:
+            - name: ENTE_API_ORIGIN
+              value: https://api.ente.navra.se
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: out
+              mountPath: /work
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+      containers:
+        - name: web
+          image: ghcr.io/ente/web:latest@sha256:d9fe114825b27bd51be61a091e61b0e64117edb5bfd8cfb419ea404d4170e614
+          command: ["nginx", "-g", "daemon off;"]
+          ports:
+            - {name: photos, containerPort: 3000}
+            - {name: accounts, containerPort: 3001}
+            - {name: albums, containerPort: 3002}
+            - {name: auth, containerPort: 3003}
+            - {name: cast, containerPort: 3004}
+            - {name: share, containerPort: 3005}
+            - {name: embed, containerPort: 3006}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: out
+              mountPath: /out
+              readOnly: true
+            - name: cache
+              mountPath: /var/cache/nginx
+            - name: run
+              mountPath: /run
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          readinessProbe:
+            httpGet: {path: /, port: photos}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /, port: photos}
+            periodSeconds: 20
+            failureThreshold: 3
+      volumes:
+        - name: out
+          emptyDir: {}
+        - name: cache
+          emptyDir: {}
+        - name: run
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+  namespace: ente
+spec:
+  selector:
+    app: web
+  ports:
+    - {name: photos, port: 3000, targetPort: photos}
+    - {name: accounts, port: 3001, targetPort: accounts}
+    - {name: albums, port: 3002, targetPort: albums}
+    - {name: auth, port: 3003, targetPort: auth}
+    - {name: cast, port: 3004, targetPort: cast}
+    - {name: share, port: 3005, targetPort: share}
+    - {name: embed, port: 3006, targetPort: embed}
