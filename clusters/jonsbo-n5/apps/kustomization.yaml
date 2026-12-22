@@ -10,3 +10,4 @@ resources:
   - ente.yaml
   - cnpg.yaml
   - cert-manager.yaml
+  - postgres.yaml
