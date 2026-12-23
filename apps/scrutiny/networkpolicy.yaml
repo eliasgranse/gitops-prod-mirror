@@ -1,0 +1,70 @@
+# Scrutiny has no authentication, so nothing else in the cluster may reach it.
+# Deny all ingress, then: Traefik -> oauth2-proxy -> web <- collector, web -> influxdb.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: scrutiny
+spec:
+  podSelector: {}
+  policyTypes: ["Ingress"]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: oauth2-proxy-from-traefik
+  namespace: scrutiny
+spec:
+  podSelector:
+    matchLabels:
+      app: oauth2-proxy
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - {port: 4180, protocol: TCP}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: web-from-proxy-and-collector
+  namespace: scrutiny
+spec:
+  podSelector:
+    matchLabels:
+      app: scrutiny-web
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: oauth2-proxy
+        - podSelector:
+            matchLabels:
+              app: scrutiny-collector
+      ports:
+        - {port: 8080, protocol: TCP}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: influxdb-from-web
+  namespace: scrutiny
+spec:
+  podSelector:
+    matchLabels:
+      app: influxdb
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: scrutiny-web
+      ports:
+        - {port: 8086, protocol: TCP}

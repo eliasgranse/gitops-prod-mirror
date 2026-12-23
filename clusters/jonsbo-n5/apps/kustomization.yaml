@@ -11,3 +11,4 @@ resources:
   - cnpg.yaml
   - cert-manager.yaml
   - postgres.yaml
+  - scrutiny.yaml

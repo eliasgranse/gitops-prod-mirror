@@ -1,0 +1,68 @@
+# Runs smartctl against every disk and uploads the result to scrutiny-web:
+# once at start, then daily (COLLECTOR_CRON_SCHEDULE, UTC).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scrutiny-collector
+  namespace: scrutiny
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: scrutiny-collector
+  template:
+    metadata:
+      labels:
+        app: scrutiny-collector
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      initContainers:
+        # The startup run is not retried, so wait until the API answers.
+        - name: wait-for-web
+          image: ghcr.io/analogj/scrutiny:v0.10.0-web@sha256:1a3eb7802907e48c960c06b412592969efe5514b9c01b70fa634076f7e675adf
+          command: ["sh", "-c", "until curl -fsS http://scrutiny-web:8080/api/health; do sleep 5; done"]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: collector
+          image: ghcr.io/analogj/scrutiny:v0.10.0-collector@sha256:372493d3edf473571b806efb5922e8868537af644b3817536695cae05abd4f2c
+          env:
+            - name: COLLECTOR_API_ENDPOINT
+              value: http://scrutiny-web:8080
+            - name: COLLECTOR_HOST_ID
+              value: jonsbo-n5
+            - name: COLLECTOR_RUN_STARTUP
+              value: "true"
+            - name: COLLECTOR_CRON_SCHEDULE
+              value: "0 3 * * *"
+          # Raw access to SATA and NVMe disks (device cgroup); there is no
+          # narrower way to give a pod access to block devices.
+          securityContext:
+            privileged: true
+          volumeMounts:
+            - name: dev
+              mountPath: /dev
+            - name: udev
+              mountPath: /run/udev
+              readOnly: true
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: dev
+          hostPath:
+            path: /dev
+        - name: udev
+          hostPath:
+            path: /run/udev

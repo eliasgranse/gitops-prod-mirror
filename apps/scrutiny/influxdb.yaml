@@ -1,0 +1,89 @@
+# Time series store for Scrutiny. Scrutiny runs the first-time setup itself,
+# with the token and password from the scrutiny-env Secret.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: influxdb
+  namespace: scrutiny
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: influxdb
+  template:
+    metadata:
+      labels:
+        app: influxdb
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: influxdb
+          image: influxdb:2.8@sha256:e6d293bedc5800bc5f7f61af6335d90a355c78be88fa41e591431ff44df553a5
+          # Skip the image entrypoint: it only does setup and chown, neither is needed.
+          command: ["influxd"]
+          env:
+            - name: HOME
+              value: /var/lib/influxdb2
+            - name: INFLUXD_BOLT_PATH
+              value: /var/lib/influxdb2/influxd.bolt
+            - name: INFLUXD_SQLITE_PATH
+              value: /var/lib/influxdb2/influxd.sqlite
+            - name: INFLUXD_ENGINE_PATH
+              value: /var/lib/influxdb2/engine
+            - name: INFLUXD_REPORTING_DISABLED
+              value: "true"
+          ports:
+            - name: http
+              containerPort: 8086
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/influxdb2
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 1Gi
+          startupProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: {path: /health, port: http}
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: influxdb-data
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: influxdb
+  namespace: scrutiny
+spec:
+  selector:
+    app: influxdb
+  ports:
+    - name: http
+      port: 8086
+      targetPort: http

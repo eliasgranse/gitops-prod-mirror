@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: scrutiny
+  labels:
+    # The collector reads SMART data from the raw disks, which needs a privileged
+    # container. Everything else in here runs non-root with no capabilities.
+    pod-security.kubernetes.io/enforce: privileged
