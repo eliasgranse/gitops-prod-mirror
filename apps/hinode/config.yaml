@@ -1,4 +1,5 @@
 # Non-secret settings. Secrets live in hinode-env (SOPS).
+# DATABASE_URL (in the Secret) points at CloudNativePG, postgres-rw.postgres:5432.
 apiVersion: v1
 kind: ConfigMap
 metadata:

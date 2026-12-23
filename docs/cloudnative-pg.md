@@ -191,6 +191,58 @@ After merging:
 sudo k3s kubectl -n postgres get databases.postgresql.cnpg.io
 ```
 
+## Switching Hinode over
+
+The data is already restored into `hinode`, and Hinode is stopped with its Flux
+Kustomization suspended. Only `DATABASE_URL` is left, and it is encrypted.
+
+On the laptop, on the PR branch, before merging:
+
+```sh
+# Switch to the branch
+git fetch && git switch claude/hinode-cnpg
+```
+
+```sh
+# Show the password of the new database user
+sops -d apps/postgres/hinode-db.sops.yaml
+```
+
+```sh
+# Change only the DATABASE_URL line, then save and close
+sops apps/hinode/hinode-env.sops.yaml
+```
+
+```yaml
+DATABASE_URL: postgres://hinode:PASSWORD@postgres-rw.postgres:5432/hinode
+```
+
+```sh
+# Commit and push
+git commit -m "hinode: use the CloudNativePG database" apps/hinode/hinode-env.sops.yaml && git push
+```
+
+After merging, on the server:
+
+```sh
+# Fetch the merge, and check that the revision is the new commit
+sudo flux reconcile source git flux-system --kubeconfig /etc/rancher/k3s/k3s.yaml
+```
+
+```sh
+# Apply the new Secret and start Hinode
+sudo flux resume kustomization hinode --kubeconfig /etc/rancher/k3s/k3s.yaml
+```
+
+```sh
+# Running, and no database errors in the log
+sudo k3s kubectl -n hinode get pods
+sudo k3s kubectl -n hinode logs deploy/hinode --tail=30
+```
+
+To go back, revert the merge. Anything written after the switch exists only in
+the new database.
+
 ## Moving an app later
 
 The migration plan starts with SonarQube, because losing it costs little. For
