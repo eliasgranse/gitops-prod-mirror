@@ -6,7 +6,7 @@ metadata:
 type: Opaque
 stringData:
     JWT_SECRET: ENC[AES256_GCM,data:oIjjt3oqTFBn8zesddkXGZ4xCy1LjDdNixBQOqA3SWKYykEABKCjXgHuuPw=,iv:r3CKwFcqZJ19CWXESRFnnB4u/VmDBl3mO1AHxurBODc=,tag:9XNDD+uqFdCIY45PXTnIeA==,type:str]
-    DATABASE_URL: ENC[AES256_GCM,data:+9i8IgSf2lw3wn91H2fdfJv02fBvNtaQ+VcgumtvZdfq3iHjmwt/1S9hYgQBCIww6XqVR0rsDJCgY0oC7sBb26oD8LaB4Eh5W79ez8WoWnhu3oSGjvYaNNQVklE=,iv:hNhsaI0ZpjpHB3lRWIAH72Efd3imUOng40XqE1b2qFg=,tag:cdA1iHWYvsY8tscY/hC7EQ==,type:str]
+    DATABASE_URL: ENC[AES256_GCM,data:+vNP9euUb4S5qRDiadHT4yltvsQieZ7mWAvQYxUp26nsHDmVrn/WxhA3jPDIcH4gA6m/nJXZ2HfcXyZ1x0GwwixAaach4Kyr8r347WbFsMPy9m7by47Zrl6v79vPoRKffaYy,iv:biA/wz0iNnZjYjy51au6MIIGO9yXoxSkYXcRIELI4GA=,tag:3pXxW/KMdBNLi6YpnrGRHw==,type:str]
     S3_ACCESS_KEY: ENC[AES256_GCM,data:mw97KaQBk3S/41bk8/wMmqBbiw8=,iv:TbTKCted7s4+U/DZTwS0D/LkZo/PWetdgbI8P8kuyJA=,tag:mMK+Bh1+BoRM9+6jdCEawA==,type:str]
     S3_SECRET_KEY: ENC[AES256_GCM,data:9uF6wEI5YqZeSXrNj/GVAEWn3jf4Yv/CF/CysgdHNifTCMzzp273MA==,iv:pKjuG+VVIfW9LBCos4BjRwHANUuR9EpDVsKy9IWKKpk=,tag:qPhfqL1SVi9k2x6f3WDvHA==,type:str]
     SMTP_PASSWORD: ENC[AES256_GCM,data:R5aOLenPzdWFSqNfQdnBcW6yRZHEj0rN2a6S8DdsIzCkjN8MgxsiqQ==,iv:XHwYci+Vi8+pg4RVwb1IT8i4jyuI/V8T+e7VT932bRg=,tag:QjFQOCzVT95xIAsYE9rYZg==,type:str]
@@ -22,6 +22,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-23T09:57:23Z"
-    mac: ENC[AES256_GCM,data:YSJP7i8F5ATv6uTu2hdSa7pNSdrza+Q22xh67xnM4ZE3Kt8ZjDuug00aqvPfO9yKMoWkaiYYXa5MyRyDS/cPxdAO+pB4dKs5ksTU+WM5W73NXbVsUjKh9dZeB66jXF3TigdMSlKfZfMLzhtLL+dyOhJJtHvEsS7u/BWC9OBkTyk=,iv:zG8lweI/d24D6I09BRHFN2pbdV0/b9Qpr6S+NOwdgds=,tag:sBHrVOIg6JNmX+pDqPbTuw==,type:str]
+    lastmodified: "2026-12-23T10:07:57Z"
+    mac: ENC[AES256_GCM,data:eZJFtiviNFuejEpTemoT8XsOpT6R2wzToGZTza/4ri3z+k09SknD2fIWgD+x9LWXpD6OkcW9X71oSqdovaihvmh+leCN7tiRgp5rFovYQW6AebYk7A6ToAfvVWsAusWGULbSGbN3+7OKasqjwOTBSGFqimnAa7gO2uSdY6cS1lg=,iv:MtTq9E+1jM9yjcB9VGNab/iFGNvJ2+nPoOavdyZPsJE=,tag:m+QYqBjPyq28ec613jKWKA==,type:str]
     version: 3.13.3
