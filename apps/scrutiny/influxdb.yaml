@@ -28,7 +28,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: influxdb
-          image: influxdb:2.9-alpine@sha256:cc8083573dc3969c191d1bfb768954eaf7a4c615af12e661034fd4f63c7b5570
+          image: influxdb:2.10.3-alpine@sha256:cc97594eb3ee5543f1d3a7cd86f77cb3e9eac03247d4f1ef4d9a150a65bcaf38
           # Skip the image entrypoint: it only does setup and chown, neither is needed.
           command: ["influxd"]
           env:
