@@ -1,0 +1,20 @@
+# Plain HTTP on purpose: Caddy terminates TLS and forwards to Traefik.
+# The backend is oauth2-proxy, never scrutiny-web directly.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: scrutiny
+  namespace: scrutiny
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: scrutiny.internal.navra.se
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: oauth2-proxy
+                port:
+                  name: http

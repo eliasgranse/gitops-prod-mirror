@@ -1,0 +1,86 @@
+# Scrutiny web UI and API. It has NO authentication of its own: only oauth2-proxy
+# and the collector may reach it (networkpolicy.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: scrutiny-web
+  namespace: scrutiny
+spec:
+  replicas: 1
+  # Recreate: one SQLite database on the volume.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: scrutiny-web
+  template:
+    metadata:
+      labels:
+        app: scrutiny-web
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: ghcr.io/analogj/scrutiny:v0.11.0-web@sha256:216501d93399a78cf4f02d5df548f337f3b388e478d35e177b7db5496c2ed341
+          env:
+            - name: SCRUTINY_WEB_INFLUXDB_HOST
+              value: influxdb
+            - name: SCRUTINY_WEB_INFLUXDB_TOKEN
+              valueFrom:
+                secretKeyRef: {name: scrutiny-env, key: influxdb-token}
+            - name: SCRUTINY_WEB_INFLUXDB_INIT_PASSWORD
+              valueFrom:
+                secretKeyRef: {name: scrutiny-env, key: influxdb-password}
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: config
+              mountPath: /opt/scrutiny/config
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 20m
+              memory: 64Mi
+            limits:
+              memory: 512Mi
+          startupProbe:
+            httpGet: {path: /api/health, port: http}
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: {path: /api/health, port: http}
+            periodSeconds: 30
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: scrutiny-config
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: scrutiny-web
+  namespace: scrutiny
+spec:
+  selector:
+    app: scrutiny-web
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

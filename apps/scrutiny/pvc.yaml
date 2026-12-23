@@ -1,0 +1,29 @@
+# Disk history. local-path ignores the size. Flux prune is disabled so removing
+# the app from Git does not delete the data.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: scrutiny-config
+  namespace: scrutiny
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: influxdb-data
+  namespace: scrutiny
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: local-path
+  resources:
+    requests:
+      storage: 5Gi

@@ -38,6 +38,34 @@ misconfigurations:
       only, one mTLS path to Forgejo), ephemeral-storage limits. The init container is
       read-only. Reviewed 2026-12-07, re-check by 2027-06-07.
     expired_at: 2027-06-07
+  - id: KSV-0017
+    paths:
+      - apps/scrutiny/collector.yaml
+    statement: >-
+      smartctl needs raw block device access; Kubernetes only grants that to privileged containers. It has no service account token and accepts no inbound traffic. Proposed by
+      Claude 2026-12-23, needs Elias's review. Re-check by 2027-06-23.
+    expired_at: 2027-06-23
+  - id: KSV-0121
+    paths:
+      - apps/scrutiny/collector.yaml
+    statement: >-
+      The collector mounts the host /dev to reach the disks. It has no service account token and accepts no inbound traffic. Proposed by
+      Claude 2026-12-23, needs Elias's review. Re-check by 2027-06-23.
+    expired_at: 2027-06-23
+  - id: KSV-0014
+    paths:
+      - apps/scrutiny/collector.yaml
+    statement: >-
+      The collector entrypoint writes /env.sh and /etc/cron.d at start. It has no service account token and accepts no inbound traffic. Proposed by
+      Claude 2026-12-23, needs Elias's review. Re-check by 2027-06-23.
+    expired_at: 2027-06-23
+  - id: KSV-0118
+    paths:
+      - apps/scrutiny/collector.yaml
+    statement: >-
+      The collector runs as root (cron, raw device access). It has no service account token and accepts no inbound traffic. Proposed by
+      Claude 2026-12-23, needs Elias's review. Re-check by 2027-06-23.
+    expired_at: 2027-06-23
 
 vulnerabilities:
   - id: CVE-2026-150246
@@ -966,3 +994,58 @@ vulnerabilities:
       - "pkg:deb/debian/libgd3@2.3.3-13"
     statement: ente/web pinned during the k3s move, see comment above.
     expired_at: 2027-01-22
+
+  # oauth2-proxy and InfluxDB (added 2026-12-23): fixable only by an upstream rebuild, both
+  # are the newest releases. Reachability checked per CVE, limited to the listed versions.
+  # Proposed by Claude, needs Elias's review.
+  - id: CVE-2026-97048
+    purls:
+      - "pkg:golang/stdlib@v1.25.8"
+      - "pkg:golang/stdlib@v1.26.10"
+      - "pkg:golang/stdlib@v1.26.11"
+      - "pkg:golang/stdlib@v1.27.3"
+    statement: Memory DoS from crafted headers. oauth2-proxy (LAN only) would restart; influxd only hears scrutiny-web.
+    expired_at: 2027-01-23
+  - id: CVE-2026-97049
+    purls:
+      - "pkg:golang/stdlib@v1.25.8"
+      - "pkg:golang/stdlib@v1.26.10"
+      - "pkg:golang/stdlib@v1.26.11"
+      - "pkg:golang/stdlib@v1.27.3"
+    statement: Memory DoS from crafted multipart headers. Same exposure as CVE-2026-97048.
+    expired_at: 2027-01-23
+  - id: CVE-2026-97053
+    purls:
+      - "pkg:golang/stdlib@v1.25.8"
+      - "pkg:golang/stdlib@v1.26.10"
+      - "pkg:golang/stdlib@v1.26.11"
+      - "pkg:golang/stdlib@v1.27.3"
+    statement: Needs an outgoing https:// proxy. None is configured.
+    expired_at: 2027-01-23
+  - id: CVE-2026-97050
+    purls:
+      - "pkg:golang/stdlib@v1.27.3"
+    statement: In the influx CLI, which is in the image but never run.
+    expired_at: 2027-01-23
+  - id: CVE-2026-46378
+    purls:
+      - "pkg:golang/github.com/tomwright/dasel/v3@v3.4.1"
+    statement: In the dasel tool used by the image entrypoint, which the pod skips by starting influxd directly.
+    expired_at: 2027-01-23
+  - id: CVE-2026-56851
+    purls:
+      - "pkg:golang/golang.org/x/text@v0.28.0"
+      - "pkg:golang/golang.org/x/text@v0.3.8"
+    statement: In the dasel and influx CLI binaries, neither is run.
+    expired_at: 2027-01-23
+  - id: CVE-2026-56852
+    purls:
+      - "pkg:golang/golang.org/x/text@v0.28.0"
+      - "pkg:golang/golang.org/x/text@v0.3.8"
+    statement: In the dasel and influx CLI binaries, neither is run.
+    expired_at: 2027-01-23
+  - id: CVE-2026-116591
+    purls:
+      - "pkg:golang/github.com/klauspost/compress@v1.18.7"
+    statement: Crash on crafted zstd data. influxd only accepts connections from scrutiny-web.
+    expired_at: 2027-01-23
