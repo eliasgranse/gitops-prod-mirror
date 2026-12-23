@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: scrutiny-env
+    namespace: scrutiny
+stringData:
+    client-id: ENC[AES256_GCM,data:VP6Ryc+rwjN4JrffgpYdQJgo17HqWRLTIrorSUgb+LZOqmhQ,iv:6dFBNwyRpDRIkPEaRZQSU9AI8t30WScHEqauoU0Xyz4=,tag:OVa3lx7SN8jou+aWWGdN5g==,type:str]
+    client-secret: ENC[AES256_GCM,data:1nFuhpHMVoXQrsWcnIR9UQQTwEq5RzaC4k0khTiRhRVAR6j/n7EzC9EnKF/gpgGeYPd8ShXrjgo=,iv:A+wR9d0VYhvHAy4LSQ0hIS2BiscavFG2LJWMuUSDcJg=,tag:wpCIcWlrREAqbbhTtm0Hug==,type:str]
+    cookie-secret: ENC[AES256_GCM,data:qVPPAFkBGE1R7nBQ1w4OjNQ02Fwkcf9KJQK1DiDQC30=,iv:nS/trYAp4Uar8YNoM8+KRXIDT38ZrVicUgH9L/1nnYw=,tag:bxJsieGuSAO9XRP+71tOnA==,type:str]
+    influxdb-token: ENC[AES256_GCM,data:MIb6dbazxx8WKWenA7+9B3u1moBwBowjhW7VF1kKy0GQUfbBmEPFga7r6ixB6Exi9PQPg4m9o6OIQgV1+Vu5BA==,iv:yQfT8X1hkds6oTCOpn8i9EJqPF+JyDv5kwUnWYmY5x8=,tag:j3YMvIoaF3Ne5D/4qsf7wg==,type:str]
+    influxdb-password: ENC[AES256_GCM,data:UpDKjtWRMRYwKsF0CIlzIeJZ4abuxmPrqNI/M7p5mnA=,iv:sD14QNeKKLHqTEDGZokuEEeCVayYOe5thtnhmJgwxOs=,tag:pfx5cz6URkXhZrrpbmJ8TQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB4UVAvc2xvdzQ1YjdkTE5B
+            Q3N0QkV0aFU1VGtNQi9XNlFXMStIM1VLU1ZFCkZad0F4NGt2S000Z3IzcjV5OENQ
+            RFVqVk5lYmNGbDYvTlRZWDlsOStJUzgKLS0tIGxzdTk0VHFHdDJSTExXQzJORzdr
+            VU9QcUhuRitHVzRwdW9oWlNYd2dpS3cK2VkWCNuY4qPZTDrjksFp5JIejs/NoTOG
+            yoWEQizqma1t52LPtC+ElqRvRKvGSLd/JWNgLw0YVR9KQIYV49PHJA==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-23T19:32:47Z"
+    mac: ENC[AES256_GCM,data:s/GNQmHqlwqbr/eCcQKCXLktW8MzJcQ7KzA/JMLJTUe2YPK6dea/9KDDEmLQbGjkf0pjfUfR4SYcIKGiDHjVdHYMhoic6r4O0WqXTyxKUOCOVm5V+jP+vlZqnektOo8KSSlrNf/9inE/t1G6PVQ5Kr1GHzaUG3xg8O2Q86QRGd8=,iv:xIquo5B2WPMauvJ3z7mqIjezQmZaXbFHS5YmZ7aIACQ=,tag:xBE58YU3s6YzwiJtPO9O1A==,type:str]
+    version: 3.13.3
