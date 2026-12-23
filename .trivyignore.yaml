@@ -1030,7 +1030,7 @@ vulnerabilities:
   - id: CVE-2026-46378
     purls:
       - "pkg:golang/github.com/tomwright/dasel/v3@v3.4.1"
-    statement: In the dasel tool used by the image entrypoint, which is skipped (command: influxd).
+    statement: In the dasel tool used by the image entrypoint, which the pod skips by starting influxd directly.
     expired_at: 2027-01-23
   - id: CVE-2026-56851
     purls:
