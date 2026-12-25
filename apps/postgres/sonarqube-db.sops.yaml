@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: sonarqube-db
+    namespace: postgres
+    labels:
+        cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:EX45YsBEa90A,iv:aJh1CJfQ415lCgSEFZ1eLrZxSoAbnxAidHXR4U6s3Mc=,tag:QI0wt3n2yEXGfRrtAUWIiA==,type:str]
+    password: ENC[AES256_GCM,data:Lnjg3wPK9jNH7UPUwJHZrjqH8jN1z8hMTis+snmESCFRlCiooaIiS7UN/zg=,iv:5QIcQAf8Svjcc3SX7pRxUER8sUJo1YWUUcNHy+8i2dU=,tag:YjAQBe3QY+wc+Gwh+LcWTg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBRcC84RUF4WENLTGZ1blZD
+            c3VTSTE3bW1RNFprK1duQmgyNHluOC9NZmpVCndzK0tiVHhma3lZSi9EZzhSU29S
+            dkVGbW9QMVZ6SG9jYndOeVZ6RTRxeGcKLS0tIGcyZGNWQWdxSUl5dDVKalFsUFlR
+            YnhMWXZmZFlRTmQxZHpDZHZ0Vk5yNTgKsZ5TUIJo+huNrJ3CeX1kGsWju30tLR3G
+            4A0jCIjUjROMd6yGFNDEnj+OdsWFe9zN35v+jZsRXUFKK5VZgMBa+A==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-25T11:08:41Z"
+    mac: ENC[AES256_GCM,data:bfpKGsJgJW2A+xgBTITCfogCHHGYzBwJsd3T2zhjsdD81oqXNCAKW50rSAfgZuxAYT5z5e60OA1esXGmlOxrSbKwGBqZ0qguSVYRcdqz9wXxVyHufhmteGS/XJ3Fac2BjqF/Lq8vgsgYVWlt/WD4YLtSTxIvokVdGyycAadwhb4=,iv:TOc5pK97mLxqf143yL5VadjbC+yeqTccFLWQh699xCE=,tag:KZCeT1fRG9uQ+MjEQKtG2g==,type:str]
+    version: 3.13.3
