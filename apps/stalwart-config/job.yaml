@@ -1,0 +1,75 @@
+# Applies the plan, then reloads settings. Runs again only when this Job or the plan changes.
+# It is not continuous drift correction, and objects removed from the plan are not deleted.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: stalwart-apply
+  namespace: stalwart
+  annotations:
+    # Job specs are immutable: let Flux delete and recreate the Job when it changes.
+    kustomize.toolkit.fluxcd.io/force: enabled
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 300
+  template:
+    metadata:
+      labels:
+        app: stalwart-apply
+    spec:
+      restartPolicy: Never
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: apply
+          image: ghcr.io/stalwartlabs/cli:2.0.2@sha256:93ff3e9728aceea26862931ff073457a2252594633ae7a57d5583baab20e2a98
+          args: ["apply", "--file", "/plan/plan.ndjson"]
+          env: &env
+            - name: STALWART_URL
+              value: http://stalwart
+            - name: STALWART_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: stalwart-cli
+                  key: STALWART_TOKEN
+            # The CLI caches the server schema; the root filesystem is read-only.
+            - name: HOME
+              value: /tmp
+          securityContext: &securityContext
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: plan
+              mountPath: /plan
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+          resources: &resources
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 256Mi
+      containers:
+        - name: reload
+          image: ghcr.io/stalwartlabs/cli:2.0.2@sha256:93ff3e9728aceea26862931ff073457a2252594633ae7a57d5583baab20e2a98
+          args: ["create", "Action/ReloadSettings"]
+          env: *env
+          securityContext: *securityContext
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          resources: *resources
+      volumes:
+        - name: plan
+          configMap:
+            name: stalwart-plan
+        - name: tmp
+          emptyDir: {}

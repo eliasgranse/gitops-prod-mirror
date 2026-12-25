@@ -1,0 +1,14 @@
+# Declarative Stalwart settings: plan.ndjson is applied by a Job (see docs/stalwart-config.md).
+# plan.ndjson and stalwart-cli.sops.yaml are added by hand before this is registered in
+# clusters/jonsbo-n5/apps/kustomization.yaml.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: stalwart
+resources:
+  - stalwart-cli.sops.yaml
+  - job.yaml
+# The hash suffix changes with the file content, which changes the Job and re-runs it.
+configMapGenerator:
+  - name: stalwart-plan
+    files:
+      - plan.ndjson
