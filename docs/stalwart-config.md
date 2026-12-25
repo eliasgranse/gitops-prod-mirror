@@ -20,8 +20,8 @@ The key can do what its account can do, so treat it like the admin password.
 # Go to the repository and switch to the pull request branch.
 cd ~/Git/gitops-prod && git fetch && git switch stalwart-config
 
-# Install the CLI, or upgrade it if it is already installed.
-brew update && brew install stalwartlabs/tap/stalwart-cli
+# Install or upgrade the CLI with the official installer (puts it in ~/.cargo/bin).
+curl --proto '=https' --tlsv1.2 -LsSf https://github.com/stalwartlabs/cli/releases/latest/download/stalwart-cli-installer.sh | sh
 
 # Must be 2.0.2 or newer: older versions cannot read the schema of server 1.3.1.
 stalwart-cli --version
