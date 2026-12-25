@@ -20,8 +20,11 @@ The key can do what its account can do, so treat it like the admin password.
 # Go to the repository and switch to the pull request branch.
 cd ~/Git/gitops-prod && git fetch && git switch stalwart-config
 
-# Install the CLI.
-brew install stalwartlabs/tap/stalwart-cli
+# Install the CLI, or upgrade it if it is already installed.
+brew update && brew install stalwartlabs/tap/stalwart-cli
+
+# Must be 2.0.2 or newer: older versions cannot read the schema of server 1.3.1.
+stalwart-cli --version
 
 # Point the CLI at the server.
 export STALWART_URL=https://stalwart.navra.se
@@ -30,12 +33,14 @@ export STALWART_URL=https://stalwart.navra.se
 read -s STALWART_TOKEN && export STALWART_TOKEN
 
 # Export a first set of settings. This only reads from the server.
-stalwart-cli snapshot SystemSettings Domain NetworkListener --output apps/stalwart-config/plan.ndjson
+# Certificates, ACME, DNS providers, directories and tenants are deliberately left out.
+stalwart-cli snapshot SystemSettings Domain NetworkListener --allow-unresolved Certificate,AcmeProvider,DnsServer,Directory,Tenant --output apps/stalwart-config/plan.ndjson
 ```
 
-If the snapshot says that a type is referenced but not selected, run it again with
-`--allow-unresolved TheType` (comma-separated for several). Those links are then left
-out of the file.
+If the snapshot says that another type is referenced but not selected, add it to the
+`--allow-unresolved` list. Links to those types are left out of the file, so the file
+must be reviewed before it is applied: an object that lost a required link has to be
+trimmed by hand. Secrets are not exported (never use `--include-secrets`).
 
 ```sh
 # Look through the file: there must be no passwords or keys in it.
@@ -51,7 +56,7 @@ sops --encrypt --in-place apps/stalwart-config/stalwart-cli.sops.yaml
 grep STALWART_TOKEN apps/stalwart-config/stalwart-cli.sops.yaml
 
 # Commit and push.
-git add apps/stalwart-config && git commit -m "feat(stalwart): first settings plan" && git push
+git add apps/stalwart-config && git commit -m "feat(stalwart): first settings plan" && git pull --rebase && git push
 ```
 
 ## Turning it on
