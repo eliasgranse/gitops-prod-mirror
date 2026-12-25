@@ -38,7 +38,7 @@ spec:
               containerPort: 9000
           env:
             - name: SONAR_JDBC_URL
-              value: jdbc:postgresql://host-postgres:5432/sonarqube
+              value: jdbc:postgresql://postgres-rw.postgres:5432/sonarqube
             - name: SONAR_JDBC_USERNAME
               value: sonarqube
             - name: SONAR_JDBC_PASSWORD
