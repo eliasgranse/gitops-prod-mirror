@@ -1,0 +1,11 @@
+# Removing this object keeps the database (reclaim policy retain).
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: sonarqube
+  namespace: postgres
+spec:
+  cluster:
+    name: postgres
+  name: sonarqube
+  owner: sonarqube

@@ -27,6 +27,11 @@ spec:
         login: true
         passwordSecret:
           name: hinode-db
+      - name: sonarqube
+        ensure: present
+        login: true
+        passwordSecret:
+          name: sonarqube-db
   storage:
     storageClass: local-path
     size: 10Gi

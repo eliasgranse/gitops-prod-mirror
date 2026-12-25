@@ -8,3 +8,5 @@ resources:
   - backup.yaml
   - hinode-db.sops.yaml
   - database-hinode.yaml
+  - sonarqube-db.sops.yaml
+  - database-sonarqube.yaml
