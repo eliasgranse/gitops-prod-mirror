@@ -32,6 +32,11 @@ spec:
         login: true
         passwordSecret:
           name: sonarqube-db
+      - name: authentik
+        ensure: present
+        login: true
+        passwordSecret:
+          name: authentik-db
   storage:
     storageClass: local-path
     size: 10Gi

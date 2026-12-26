@@ -10,3 +10,5 @@ resources:
   - database-hinode.yaml
   - sonarqube-db.sops.yaml
   - database-sonarqube.yaml
+  - authentik-db.sops.yaml
+  - database-authentik.yaml
