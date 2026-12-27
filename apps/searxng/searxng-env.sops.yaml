@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: searxng-env
+    namespace: searxng
+stringData:
+    SEARXNG_SECRET: ENC[AES256_GCM,data:p1GFU/1xJvUK38jKuzwa8RNK3E2objQNzNNm7hw3xazuJpX2+eWqpHKiRkf70rdgYb/e9opmoT4ERjYoBjDfRw==,iv:ta971MuXEYBH/YB0782oE+wfnpusqIUs3NqgZZ9FYWc=,tag:W8MwgQDS1w8rUAG2qoaZdg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBmME5kbU1xK0crWEo0VlZs
+            OVB5ZjJUT2FZRkt2dHc2QkNydWcyeTlPZDJFCm1YYTkxVDdOUGQ2ZS9yb3FNc0ZI
+            NnFMZFhrZFJiYzd6cm16b3V4a2J3dTgKLS0tIHZPd3hHRmlLSHphdnhNSzBZcDg1
+            NmZwQXBSaE5yR294aDlZSGhoQWdESEEKJDrw0Xis+D8uMQLxL65G1knO1YbK9NSh
+            bTt+94e0nBfu1ubzo7iGGVVsV69uu5xr1ZpsInxBzKPjjVXZ17Z5qQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-27T08:38:12Z"
+    mac: ENC[AES256_GCM,data:9xWYsqmnfzg9brYScXHQdRkcVt9hXUhVgWklsfIexlBU6NRD8wTOI905U8ZF9iOvG9r5FW9uMZeYRBgTy1rTQsJzk3Zxqc6Rg/0wON3s0S6+CG5p0WLkVjewl692cuPgIXsiIYQL8VMfBH3haAL1z7PxZPWwfCFrpjrQgZ27jr8=,iv:38yl39XExvwVU1MYTsjhHr+WEc9u3YpKjb6tHY0wovc=,tag:gTcz5Eujift4RAdVkd7DYw==,type:str]
+    version: 3.13.3
