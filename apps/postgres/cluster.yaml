@@ -37,6 +37,10 @@ spec:
         login: true
         passwordSecret:
           name: authentik-db
+  postgresql:
+    parameters:
+      # Authentik keeps cache and sessions in Postgres and needs more connections.
+      max_connections: "200"
   storage:
     storageClass: local-path
     size: 10Gi

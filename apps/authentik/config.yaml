@@ -1,0 +1,18 @@
+# Non-secret settings. Secrets live in authentik-env (SOPS).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-config
+  namespace: authentik
+data:
+  AUTHENTIK_WEB__BASE_URL: "https://auth.navra.se"
+  AUTHENTIK_POSTGRESQL__HOST: "postgres-rw.postgres"
+  AUTHENTIK_POSTGRESQL__NAME: "authentik"
+  AUTHENTIK_POSTGRESQL__USER: "authentik"
+  AUTHENTIK_EMAIL__HOST: "stalwart.navra.se"
+  AUTHENTIK_EMAIL__PORT: "465"
+  AUTHENTIK_EMAIL__USE_SSL: "true"
+  AUTHENTIK_EMAIL__USE_TLS: "false"
+  AUTHENTIK_EMAIL__USERNAME: "noreply@navra.se"
+  AUTHENTIK_EMAIL__FROM: "Navra <noreply@navra.se>"
+  AUTHENTIK_ERROR_REPORTING__ENABLED: "false"

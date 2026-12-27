@@ -12,3 +12,4 @@ resources:
   - cert-manager.yaml
   - postgres.yaml
   - scrutiny.yaml
+  - authentik.yaml

@@ -53,3 +53,64 @@ After merging, on the server:
 # The authentik database should show APPLIED true
 sudo k3s kubectl -n postgres get databases.postgresql.cnpg.io
 ```
+
+## The server
+
+Chart and settings are in `apps/authentik`. Non-secret settings are in
+`config.yaml`, secrets in `authentik-env.sops.yaml`. Create that Secret **before
+merging**, or the `authentik` Kustomization fails to build.
+
+First create the mail account `noreply@navra.se` in Stalwart and note its
+password. On the laptop, in gitops-prod:
+
+```sh
+# Switch to the PR branch
+git fetch && git switch claude/authentik-server
+```
+
+```sh
+# Show the database password you created earlier
+sops -d apps/postgres/authentik-db.sops.yaml
+```
+
+```sh
+# Generate the secret key, and copy it (never change it later)
+openssl rand -hex 50
+```
+
+```sh
+# Opens an editor; the file is encrypted when you save and close
+sops apps/authentik/authentik-env.sops.yaml
+```
+
+Replace everything with this. The bootstrap values create the admin user
+`akadmin` and are only read on the very first start.
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: authentik-env
+  namespace: authentik
+stringData:
+  AUTHENTIK_SECRET_KEY: paste-the-generated-key
+  AUTHENTIK_POSTGRESQL__PASSWORD: paste-the-database-password
+  AUTHENTIK_EMAIL__PASSWORD: paste-the-mail-password
+  AUTHENTIK_BOOTSTRAP_PASSWORD: choose-a-long-admin-password
+  AUTHENTIK_BOOTSTRAP_EMAIL: your-email-address
+```
+
+```sh
+# Commit and push; the file must show only ENC[...] values
+git add apps/authentik/authentik-env.sops.yaml && git commit -m "add authentik secrets" && git push
+```
+
+After merging, on the server:
+
+```sh
+# The first start takes a few minutes; server and worker should become Ready
+sudo k3s kubectl -n authentik get pods
+```
+
+Authentik is not reachable from outside yet. That is the next change, in
+server-mgmt.
