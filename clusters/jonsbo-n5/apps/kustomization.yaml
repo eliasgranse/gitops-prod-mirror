@@ -13,3 +13,4 @@ resources:
   - postgres.yaml
   - scrutiny.yaml
   - authentik.yaml
+  - searxng.yaml

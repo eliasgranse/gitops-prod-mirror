@@ -1,0 +1,10 @@
+# Only the differences from SearXNG's defaults. The secret key comes from
+# SEARXNG_SECRET (searxng-env).
+use_default_settings: true
+general:
+  instance_name: "Navra Search"
+server:
+  base_url: "https://search.navra.se/"
+  # Only logged-in users get here, so no rate limiter (it would need Valkey).
+  limiter: false
+  image_proxy: true

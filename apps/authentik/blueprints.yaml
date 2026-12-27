@@ -1,0 +1,71 @@
+# Authentik configuration as code (blueprints). Applied by the worker.
+# The embedded outpost's provider list is replaced by the one here: every app
+# behind forward auth must be listed.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: authentik-blueprints
+  namespace: authentik
+data:
+  searxng.yaml: |
+    version: 1
+    metadata:
+      name: Navra - SearXNG
+    entries:
+      - model: authentik_blueprints.metaapplyblueprint
+        attrs:
+          identifiers:
+            name: Default - Provider authorization flow (implicit consent)
+          required: true
+      - model: authentik_blueprints.metaapplyblueprint
+        attrs:
+          identifiers:
+            name: Default - Provider invalidation flow
+          required: true
+
+      - id: group-friends
+        model: authentik_core.group
+        identifiers:
+          name: vänner
+
+      - id: provider-searxng
+        model: authentik_providers_proxy.proxyprovider
+        identifiers:
+          name: searxng
+        attrs:
+          mode: forward_single
+          external_host: https://search.navra.se
+          authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+          invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+
+      - id: app-searxng
+        model: authentik_core.application
+        identifiers:
+          slug: searxng
+        attrs:
+          name: SearXNG
+          provider: !KeyOf provider-searxng
+          meta_launch_url: https://search.navra.se/
+
+      # Who may use it: the friends group and admins.
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf app-searxng
+          group: !KeyOf group-friends
+        attrs:
+          order: 0
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf app-searxng
+          group: !Find [authentik_core.group, [name, authentik Admins]]
+        attrs:
+          order: 10
+
+      - model: authentik_outposts.outpost
+        identifiers:
+          name: authentik Embedded Outpost
+        attrs:
+          providers:
+            - !KeyOf provider-searxng
+          config:
+            authentik_host: https://auth.navra.se/

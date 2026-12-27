@@ -114,3 +114,41 @@ sudo k3s kubectl -n authentik get pods
 
 Authentik is not reachable from outside yet. That is the next change, in
 server-mgmt.
+
+## SearXNG
+
+`apps/searxng`, protected by the blueprint in `apps/authentik/blueprints.yaml`.
+Members of `authentik Admins` and `vänner` may use it. Create the Secret
+**before merging**, on the laptop, in gitops-prod:
+
+```sh
+# Switch to the PR branch
+git fetch && git switch claude/searxng
+```
+
+```sh
+# Generate the secret key, and copy it
+openssl rand -hex 32
+```
+
+```sh
+# Opens an editor; the file is encrypted when you save and close
+sops apps/searxng/searxng-env.sops.yaml
+```
+
+Replace everything with this:
+
+```yaml
+apiVersion: v1
+kind: Secret
+metadata:
+  name: searxng-env
+  namespace: searxng
+stringData:
+  SEARXNG_SECRET: paste-here
+```
+
+```sh
+# Commit and push; the file must show only ENC[...] values
+git add apps/searxng/searxng-env.sops.yaml && git commit -m "add searxng secret" && git push
+```

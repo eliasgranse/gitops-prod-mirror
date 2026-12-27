@@ -5,5 +5,7 @@ resources:
   - namespace.yaml
   - config.yaml
   - authentik-env.sops.yaml
+  - blueprints.yaml
   - release.yaml
+  - outpost-ingress.yaml
   - ingress.yaml

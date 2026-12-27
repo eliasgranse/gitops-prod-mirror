@@ -1,0 +1,19 @@
+# The login callback path on each protected host, served by the embedded outpost.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: outpost-search
+  namespace: authentik
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: search.navra.se
+      http:
+        paths:
+          - path: /outpost.goauthentik.io
+            pathType: Prefix
+            backend:
+              service:
+                name: authentik-server
+                port:
+                  name: http

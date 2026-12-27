@@ -33,6 +33,9 @@ spec:
         secretName: authentik-env
     postgresql:
       enabled: false
+    blueprints:
+      configMaps:
+        - authentik-blueprints
     # Only the embedded outpost is used, so no Kubernetes API access is needed.
     serviceAccount:
       create: false
