@@ -152,3 +152,24 @@ stringData:
 # Commit and push; the file must show only ENC[...] values
 git add apps/searxng/searxng-env.sops.yaml && git commit -m "add searxng secret" && git push
 ```
+
+## Invitations, forgotten passwords and passkeys
+
+`accounts.yaml` in `apps/authentik/blueprints.yaml`. Blueprints are picked up
+within an hour. To apply at once, and to see errors, on the server:
+
+```sh
+# Apply the account flows now
+sudo k3s kubectl -n authentik exec deploy/authentik-worker -- ak apply_blueprint mounted/cm-authentik-blueprints/accounts.yaml
+```
+
+```sh
+# Check that mail works (put your own address at the end)
+sudo k3s kubectl -n authentik exec deploy/authentik-worker -- ak test_email you@example.com
+```
+
+To invite someone: Admin interface, Directory, Invitations, Create. Choose the
+flow `navra-invitation`, keep it single use, then open the invitation and use
+"Send via Email". The new account is put in the group `vänner`.
+
+A passkey is added after sign-up: Settings, MFA Devices, Enroll, WebAuthn device.

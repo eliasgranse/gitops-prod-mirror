@@ -69,3 +69,229 @@ data:
             - !KeyOf provider-searxng
           config:
             authentik_host: https://auth.navra.se/
+  accounts.yaml: |
+    version: 1
+    metadata:
+      name: Navra - Accounts
+    entries:
+      - model: authentik_blueprints.metaapplyblueprint
+        attrs:
+          identifiers:
+            name: Default - Authentication flow
+          required: true
+      - model: authentik_blueprints.metaapplyblueprint
+        attrs:
+          identifiers:
+            name: Default - Brand
+          required: true
+
+      # Same group as in searxng.yaml. Everyone who is invited ends up here.
+      - id: group-friends
+        model: authentik_core.group
+        identifiers:
+          name: vänner
+
+      - id: password-policy
+        model: authentik_policies_password.passwordpolicy
+        identifiers:
+          name: navra-password
+        attrs:
+          password_field: password
+          check_static_rules: true
+          length_min: 12
+          amount_uppercase: 0
+          amount_lowercase: 0
+          amount_digits: 0
+          amount_symbols: 0
+          check_zxcvbn: true
+          error_message: Minst 12 tecken, och inte lätt att gissa.
+
+      - id: field-username
+        model: authentik_stages_prompt.prompt
+        identifiers:
+          name: navra-username
+        attrs: {field_key: username, label: Användarnamn, type: username, required: true, order: 0}
+      - id: field-name
+        model: authentik_stages_prompt.prompt
+        identifiers:
+          name: navra-name
+        attrs: {field_key: name, label: Namn, type: text, required: true, order: 1}
+      - id: field-email
+        model: authentik_stages_prompt.prompt
+        identifiers:
+          name: navra-email
+        attrs: {field_key: email, label: E-post, type: email, required: true, order: 2}
+      - id: field-password
+        model: authentik_stages_prompt.prompt
+        identifiers:
+          name: navra-password
+        attrs: {field_key: password, label: Lösenord, type: password, required: true, order: 3}
+      - id: field-password-repeat
+        model: authentik_stages_prompt.prompt
+        identifiers:
+          name: navra-password-repeat
+        attrs: {field_key: password_repeat, label: Upprepa lösenordet, type: password, required: true, order: 4}
+
+      # --- Sign-up from an invitation ---
+      - id: invitation-flow
+        model: authentik_flows.flow
+        identifiers:
+          slug: navra-invitation
+        attrs:
+          name: Skapa konto
+          title: Skapa konto
+          designation: enrollment
+          authentication: require_unauthenticated
+      - id: invitation-stage
+        model: authentik_stages_invitation.invitationstage
+        identifiers:
+          name: navra-invitation
+        attrs:
+          continue_flow_without_invitation: false
+      - id: invitation-prompt
+        model: authentik_stages_prompt.promptstage
+        identifiers:
+          name: navra-invitation-prompt
+        attrs:
+          fields:
+            - !KeyOf field-username
+            - !KeyOf field-name
+            - !KeyOf field-email
+            - !KeyOf field-password
+            - !KeyOf field-password-repeat
+          validation_policies:
+            - !KeyOf password-policy
+      - id: invitation-write
+        model: authentik_stages_user_write.userwritestage
+        identifiers:
+          name: navra-invitation-write
+        attrs:
+          user_creation_mode: always_create
+          # Internal users get the user page, where they can add a passkey.
+          user_type: internal
+          create_users_group: !KeyOf group-friends
+      - id: invitation-login
+        model: authentik_stages_user_login.userloginstage
+        identifiers:
+          name: navra-invitation-login
+      - model: authentik_flows.flowstagebinding
+        identifiers: {target: !KeyOf invitation-flow, stage: !KeyOf invitation-stage, order: 10}
+        attrs:
+          evaluate_on_plan: true
+          re_evaluate_policies: true
+      - model: authentik_flows.flowstagebinding
+        identifiers: {target: !KeyOf invitation-flow, stage: !KeyOf invitation-prompt, order: 20}
+      - model: authentik_flows.flowstagebinding
+        identifiers: {target: !KeyOf invitation-flow, stage: !KeyOf invitation-write, order: 30}
+      - model: authentik_flows.flowstagebinding
+        identifiers: {target: !KeyOf invitation-flow, stage: !KeyOf invitation-login, order: 40}
+
+      # --- Forgotten password (from authentik's recovery example) ---
+      - id: recovery-flow
+        model: authentik_flows.flow
+        identifiers:
+          slug: navra-recovery
+        attrs:
+          name: Återställ lösenord
+          title: Återställ lösenord
+          designation: recovery
+          authentication: require_unauthenticated
+      - id: recovery-skip-if-restored
+        model: authentik_policies_expression.expressionpolicy
+        identifiers:
+          name: navra-recovery-skip-if-restored
+        attrs:
+          expression: |
+            return bool(request.context.get('is_restored', True))
+      - id: recovery-identification
+        model: authentik_stages_identification.identificationstage
+        identifiers:
+          name: navra-recovery-identification
+        attrs:
+          user_fields: [email, username]
+      - id: recovery-email
+        model: authentik_stages_email.emailstage
+        identifiers:
+          name: navra-recovery-email
+        attrs:
+          use_global_settings: true
+          template: email/password_reset.html
+          subject: Återställ ditt lösenord
+          token_expiry: minutes=30
+          activate_user_on_success: true
+      - id: recovery-prompt
+        model: authentik_stages_prompt.promptstage
+        identifiers:
+          name: navra-recovery-prompt
+        attrs:
+          fields:
+            - !KeyOf field-password
+            - !KeyOf field-password-repeat
+          validation_policies:
+            - !KeyOf password-policy
+      - id: recovery-write
+        model: authentik_stages_user_write.userwritestage
+        identifiers:
+          name: navra-recovery-write
+        attrs:
+          user_creation_mode: never_create
+      - id: recovery-binding-identification
+        model: authentik_flows.flowstagebinding
+        identifiers: {target: !KeyOf recovery-flow, stage: !KeyOf recovery-identification, order: 10}
+        attrs:
+          evaluate_on_plan: true
+          re_evaluate_policies: true
+      - model: authentik_flows.flowstagebinding
+        identifiers: {target: !KeyOf recovery-flow, stage: !KeyOf recovery-email, order: 20}
+        attrs:
+          evaluate_on_plan: true
+          re_evaluate_policies: true
+      - model: authentik_flows.flowstagebinding
+        identifiers: {target: !KeyOf recovery-flow, stage: !KeyOf recovery-prompt, order: 30}
+      - model: authentik_flows.flowstagebinding
+        identifiers: {target: !KeyOf recovery-flow, stage: !KeyOf recovery-write, order: 40}
+      # No login stage at the end: after a reset the user signs in normally, so
+      # two-factor authentication still applies.
+      - model: authentik_policies.policybinding
+        identifiers: {target: !KeyOf recovery-binding-identification, policy: !KeyOf recovery-skip-if-restored, order: 0}
+
+      # --- Sign in with a passkey ---
+      - id: passkey-flow
+        model: authentik_flows.flow
+        identifiers:
+          slug: navra-passkey
+        attrs:
+          name: Logga in med passkey
+          title: Logga in med passkey
+          designation: authentication
+          authentication: require_unauthenticated
+      - id: passkey-validate
+        model: authentik_stages_authenticator_validate.authenticatorvalidatestage
+        identifiers:
+          name: navra-passkey-validate
+        attrs:
+          device_classes: [webauthn]
+          webauthn_user_verification: required
+          not_configured_action: deny
+      - id: passkey-login
+        model: authentik_stages_user_login.userloginstage
+        identifiers:
+          name: navra-passkey-login
+      - model: authentik_flows.flowstagebinding
+        identifiers: {target: !KeyOf passkey-flow, stage: !KeyOf passkey-validate, order: 10}
+      - model: authentik_flows.flowstagebinding
+        identifiers: {target: !KeyOf passkey-flow, stage: !KeyOf passkey-login, order: 20}
+
+      # --- Show both on the normal login page ---
+      - model: authentik_stages_identification.identificationstage
+        identifiers:
+          name: default-authentication-identification
+        attrs:
+          user_fields: [email, username]
+          recovery_flow: !KeyOf recovery-flow
+          passwordless_flow: !KeyOf passkey-flow
+      - model: authentik_brands.brand
+        identifiers:
+          domain: authentik-default
+        attrs:
+          flow_recovery: !KeyOf recovery-flow
