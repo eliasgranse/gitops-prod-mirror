@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: authentik-env
+    namespace: authentik
+stringData:
+    AUTHENTIK_SECRET_KEY: ENC[AES256_GCM,data:n7DHmFdvv6IuxhyK5rFpcccy0M4yHx6tRgxy/11w/BVyFWpTs0j6lzgG8NsV8ylNPK3mvjbLS+z9HqjTkjzLo7YjJRGizziO5mSf4w633Iljy5LQ6ilGZ7Rs9tgYvbzW/DEtTw==,iv:ZtFDlcuDoZ1mVNmha1wZR1eE3A9duecUbNDPUBgX7DE=,tag:NpgsfWcJD0Gkh0tY8ZKKlQ==,type:str]
+    AUTHENTIK_POSTGRESQL__PASSWORD: ENC[AES256_GCM,data:x8hWwra++dW7kK2LQoyZZ4641tDj8kufIEFhjI8rARXrknRnPjcVWOxWpvoBXLeG,iv:4YA/D7bUZ75CnhGhAbsdl3xT7tD4z1CM0uQK56olQm0=,tag:aQp75uW04pVWg/e1W1AzUw==,type:str]
+    AUTHENTIK_EMAIL__PASSWORD: ENC[AES256_GCM,data:GkPvp/qwLPDmO1zI0lav2MnC1C5e9GHn,iv:DxfagZAjKXVjknSyZsgWt25SVC+vGiGPRvvZKLotTos=,tag:oPv7KaIEgRj3JLuMYZWu5Q==,type:str]
+    AUTHENTIK_BOOTSTRAP_PASSWORD: ENC[AES256_GCM,data:VVKCM4rXwZxKIxOlAJBuTMQL50oxa33t,iv:up2++X1xFT9x4SwfO7yUzeJ9BWDbimUxNieN49sEcGI=,tag:lGs9KnIBkqNxlbkw2aSymQ==,type:str]
+    AUTHENTIK_BOOTSTRAP_EMAIL: ENC[AES256_GCM,data:YX5/7HPcc6QhAjSgap1akA==,iv:CHqplTk22GpyGwz1fP8Nieb5ZvnuFUri/Jy4M3EJoE8=,tag:+tOtMpvDypyt1fxp0h/IBg==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBoazVWQTBZeXloOVpVRUxj
+            NnFqZXYxTzV0dXUwMzBhUGxTQUpnUUNuQURVCm1PdForVmpqQkxBaENWSmhDL2p4
+            VTJIakZmUXJrUUtmREFLakxsZHJ6MkEKLS0tIHJ2YksrWDRRWkYwdHBFaSsvQUxz
+            cmplQTJxeCtqV0l3bktlQ1Q3WnBkemcKxh9Ob8ondvXdyj4FWDzXHaf/BsPXPmcu
+            vTPAMEK3yY+NuhsHemXN+07bfH1cYfCmZOAYRjWAFhj9k/s1RR2k1A==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-27T08:10:24Z"
+    mac: ENC[AES256_GCM,data:WTpfB0IU0Tw1I/xv7CeHh8InqODzn/DzUB9n5fP1q//pH3L8tWBUjOvYa8QfYrTqBAj4KwUTaoQCY9tEKmdTYKupObv7KKC9Pfjo+4sc+eyisvi+FjI7rkFuYtNvYqVb/zRqrAWGaMXZsuY4SJWJyJr27HZy+lzdh8p56SOlyas=,iv:dXsrQf2ocJofAy0FZTWnfFeZ0M6ze0z+/DdTx7Or/tM=,tag:XAansRRk2HO6HGUiElYnvg==,type:str]
+    version: 3.13.3
