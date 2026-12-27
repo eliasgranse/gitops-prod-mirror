@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: authentik-db
+    namespace: postgres
+    labels:
+        cnpg.io/reload: "true"
+type: kubernetes.io/basic-auth
+stringData:
+    username: ENC[AES256_GCM,data:OGgcJVZG9pa3,iv:PVp9jUxUhQgLhc2yLMvQT5EtjltZoB4rK4+JH68Tbgk=,tag:EVgqpT5Z48B5zXb5b4FomQ==,type:str]
+    password: ENC[AES256_GCM,data:DsawXvXS4oUP+J+OJhSBY/b+Hs4Wm2s6WGpJFGBOpmYJ0ko9kq6oSLF0It8sLfme,iv:JuFvb4DqxPoixwOnYV5svKZlVUHDKW3BEJoUdSq66Bk=,tag:iNtzDT9mwZPKpDx+iTZcXA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBYdy85eGt2QlhmWXJsbmcx
+            VDBWQnJUQ25vVzVkeHVYMFRlQVdRVzcvUlJ3CklOdWRLU0dlQU1PbWVpdFk2YUpR
+            YkJ5SmlQanBpU3gvS0gwanl2Tjh1aG8KLS0tIGpteERneHNzNk4yblVBTHJIU215
+            SkU2c21xakk3OUlybDZoaUtLYUtkWlkK/KHWAWMegBOShbA3TuAiuVqXqvjbjK3A
+            kCMkPrxDHjL/Nuo4uPjNwYqHzhC5SL2GD9bbKbv6jxhqMPhkfAAaQw==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-27T07:27:48Z"
+    mac: ENC[AES256_GCM,data:DYnOFLjbJ6TiNkmX4V0FIuV9hJAj2Kja+my3d2lQ4xeMICaOKwfZcNcCpIM9YWVlm3JiODhP0Gmm+BRGwxslZl4Y0NQ5C7XjjPS2Y5uEJWa0NjQISkBAUm52nJm3yk25CVhSCanSiHi2hbEhFdlWHiMV9nkX19DbnnNA1groAhw=,iv:oubmF+zx48lqqYommjq+YF5A6nFv8aTDotTLF7I79i8=,tag:tH4ZOMDBSK9DspFsaWnTqQ==,type:str]
+    version: 3.13.3
