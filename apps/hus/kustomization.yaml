@@ -8,14 +8,5 @@ resources:
   - middleware.yaml
   - ingress.yaml
   - networkpolicy.yaml
-# A new name per change, so the pod restarts when the drawings change.
-configMapGenerator:
-  - name: hus-site
-    files:
-      - site/forslag-v31.pdf
-      - site/forslag-v31.png
-      - site/index.html
-      - site/nulage.L1.pdf
-      - site/nulage.L1.png
-      - site/nulage.L2.pdf
-      - site/nulage.L2.png
+  # Copy of the claude-code pull token; the namespace above overrides the one in the file.
+  - forgejo-pull.sops.yaml

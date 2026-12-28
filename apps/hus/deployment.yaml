@@ -1,5 +1,4 @@
-# Static page with the house drawings. The files come from apps/hus/site, copied
-# from the repo eliasgranse/arch (bilder/).
+# Static page with the house drawings. The image is built by the repo eliasgranse/arch.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -16,6 +15,9 @@ spec:
         app: hus
     spec:
       enableServiceLinks: false
+      # Read-only registry token (SOPS) so the node can pull the private image.
+      imagePullSecrets:
+        - name: forgejo-pull
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -25,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: docker.io/nginxinc/nginx-unprivileged:1.30.6-alpine-slim@sha256:5d8bb9437d74a600ec5dbf90c035451c724dc33eac8d3a71078f6f8612c345f6
+          image: forgejo.internal.navra.se/homelab/hus:latest
           command: ["nginx", "-g", "daemon off;"]
           ports:
             - name: http
@@ -36,9 +38,6 @@ spec:
             capabilities:
               drop: ["ALL"]
           volumeMounts:
-            - name: site
-              mountPath: /usr/share/nginx/html
-              readOnly: true
             - name: tmp
               mountPath: /tmp
           resources:
@@ -51,8 +50,5 @@ spec:
             httpGet: {path: /, port: http}
             periodSeconds: 10
       volumes:
-        - name: site
-          configMap:
-            name: hus-site
         - name: tmp
           emptyDir: {}

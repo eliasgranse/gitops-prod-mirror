@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: forgejo-pull
+    namespace: claude-code
+type: kubernetes.io/dockerconfigjson
+stringData:
+    .dockerconfigjson: ENC[AES256_GCM,data:Wn7wW9u3r6gPnpsbLrF5VvI3MFcbNoC33TQ+3g6C/VplN6djLHMQfoXApBVGPAtkvlRF63XKxFRVkqiaafP1LIAcjm/F1EFkMsa5xQrxdXNNpjtI8SooFB6IEV52G1lCwg/NwXdOz6u4iNnJGeS0IdI+uobqkO4VeFAvoTCZirf5MRRJcjLaQxI+5QUK/PJJml4c8bAfyDxDPTo6JtjL6P2B/60WMw5TzxBhwSLPpQXPHNNxcc4LTRaTstKXfblupZIP0dw=,iv:gdvGBbtEsCcJ1hFsytSsve1qRDCn6Dl2vmnNmDN7vcQ=,tag:LyweJUDyc3IGeqLIHmbm8g==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBrWFQzdlhpNUlNdTI2NXBH
+            c2ZWMmtVYVUvQUJKZ2dtejVZTEtiRVYrLzFNCmdzM0wxZytZcFB4YVYvVkJ6VFJL
+            TVBESG5WZnArNVV1UzREL2VCU1Q4QUUKLS0tIFFkWUJsN0hicEJ4aGwya0l1U053
+            bUZwemRNY1Z1SGdYS3hyM3FwRDcxcDAKVsdTXmHgFXjVQbqEddDj+fV0s0dgJC1A
+            nICKj3Zw8+iICwKFKt1e4q89G3xeGyZsHHpRedpkuoqopkOsBHy3uQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1jnkrlygd42zax03024zz3hsncl692mefuj0jn805hppx2hsulqzq95n2um
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-09T20:27:45Z"
+    mac: ENC[AES256_GCM,data:s8lbeApSF+FaIL4i7L0XnXE7MxrFNw8MNACgTWzxSYGJQ7kz9IYtihasZqhBhmeUHBKp+7fq1j06TaiEjxAljg4N3v+YrIge1wmE89SJf38ldrTPf6fz9HHfgKOIH8hJQIP+aPXztv2XEJgXnll821F8nKGGM03lUfTJ6HAaeYM=,iv:phXym/UT+j2twJoG7on+L2dGpO36fqMeV94O966ejtU=,tag:5TUQEsZVzOszao5Wr2boNw==,type:str]
+    version: 3.13.3

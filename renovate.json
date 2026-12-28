@@ -25,6 +25,11 @@
   },
   "packageRules": [
     {
+      "description": "The house drawings page: offer a new image as soon as it exists, not only on Mondays",
+      "matchPackageNames": ["forgejo.internal.navra.se/homelab/hus"],
+      "schedule": ["at any time"]
+    },
+    {
       "description": "Ente is pinned to the digests compose ran until it has moved to k3s",
       "matchPackageNames": ["ghcr.io/ente/server", "ghcr.io/ente/web"],
       "enabled": false
