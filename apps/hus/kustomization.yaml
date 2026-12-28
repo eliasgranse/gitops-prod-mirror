@@ -5,6 +5,7 @@ resources:
   - namespace.yaml
   - deployment.yaml
   - service.yaml
+  - middleware.yaml
   - ingress.yaml
   - networkpolicy.yaml
 # A new name per change, so the pod restarts when the drawings change.

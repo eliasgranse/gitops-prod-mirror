@@ -17,3 +17,22 @@ spec:
                 name: authentik-server
                 port:
                   name: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: outpost-hus
+  namespace: authentik
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: hus.navra.se
+      http:
+        paths:
+          - path: /outpost.goauthentik.io
+            pathType: Prefix
+            backend:
+              service:
+                name: authentik-server
+                port:
+                  name: http

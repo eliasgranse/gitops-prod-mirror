@@ -5,6 +5,8 @@ metadata:
   name: hus
   namespace: flux-system
 spec:
+  dependsOn:
+    - name: authentik
   interval: 10m
   sourceRef:
     kind: GitRepository

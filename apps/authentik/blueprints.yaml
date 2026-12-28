@@ -61,12 +61,46 @@ data:
         attrs:
           order: 10
 
+      - id: provider-hus
+        model: authentik_providers_proxy.proxyprovider
+        identifiers:
+          name: hus
+        attrs:
+          mode: forward_single
+          external_host: https://hus.navra.se
+          authorization_flow: !Find [authentik_flows.flow, [slug, default-provider-authorization-implicit-consent]]
+          invalidation_flow: !Find [authentik_flows.flow, [slug, default-provider-invalidation-flow]]
+
+      - id: app-hus
+        model: authentik_core.application
+        identifiers:
+          slug: hus
+        attrs:
+          name: Hus nävra
+          provider: !KeyOf provider-hus
+          meta_launch_url: https://hus.navra.se/
+
+      # Who may see the house drawings: the friends group and admins.
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf app-hus
+          group: !KeyOf group-friends
+        attrs:
+          order: 0
+      - model: authentik_policies.policybinding
+        identifiers:
+          target: !KeyOf app-hus
+          group: !Find [authentik_core.group, [name, authentik Admins]]
+        attrs:
+          order: 10
+
       - model: authentik_outposts.outpost
         identifiers:
           name: authentik Embedded Outpost
         attrs:
           providers:
             - !KeyOf provider-searxng
+            - !KeyOf provider-hus
           config:
             authentik_host: https://auth.navra.se/
   accounts.yaml: |
